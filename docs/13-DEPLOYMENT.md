@@ -21,6 +21,9 @@ Proses:
 ```
 APP_ENV=production
 APP_DEBUG=false
+SESSION_SECURE_COOKIE=true   # wajib di HTTPS (temuan pentest Tahap 13)
+HCMS_ENFORCE_TWO_FACTOR=true
+APP_FALLBACK_LOCALE=en      # pesan validasi bawaan framework (terjemahan id belum ada)
 APP_TIMEZONE=UTC
 HCMS_DISPLAY_TIMEZONE=Asia/Jakarta
 

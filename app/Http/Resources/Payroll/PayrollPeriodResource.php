@@ -22,7 +22,7 @@ class PayrollPeriodResource extends JsonResource
             'end_date' => $this->end_date->toDateString(),
             'cutoff_start' => $this->cutoff_start->toDateString(),
             'cutoff_end' => $this->cutoff_end->toDateString(),
-            'runs' => PayrollRunResource::collection($this->whenLoaded('runs')),
+            'runs' => $this->whenLoaded('runs', fn () => $this->runs->map(fn ($run) => new PayrollRunResource($run))), // map() manual: collection() menyuntik key sebagai argumen ke-2,
         ];
     }
 }

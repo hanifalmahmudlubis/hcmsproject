@@ -19,6 +19,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Laravel\Sanctum\PersonalAccessToken;
 use Laravel\Sanctum\Sanctum;
+use Spatie\Activitylog\Models\Activity;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -36,6 +37,13 @@ class AppServiceProvider extends ServiceProvider
 
         // User nonaktif tidak bisa memakai token lama (selain token juga dihapus saat dinonaktifkan).
         Sanctum::authenticateAccessTokensUsing(fn (PersonalAccessToken $token, bool $isValid) => $isValid && $token->tokenable?->is_active);
+
+        // FR-AUD-01: audit log mencatat IP pemicu (kosong untuk job/command tanpa request).
+        Activity::creating(function (Activity $activity): void {
+            if (! $activity->properties->has('ip') && ($ip = request()->ip())) {
+                $activity->properties = $activity->properties->put('ip', $ip);
+            }
+        });
 
         // Scramble /docs/api: env local terbuka (default paket); selain itu hanya system.configure.
         Gate::define('viewApiDocs', fn (?User $user = null) => (bool) $user?->can('system.configure'));

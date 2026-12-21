@@ -42,7 +42,7 @@ it('filters by causer, subject type and date', function () {
 
     $this->getJson('/api/v1/audit-logs?causer='.$this->actor->public_id)->assertJsonCount(1, 'data');
     $this->getJson('/api/v1/audit-logs?subject_type=Employee')->assertJsonCount(1, 'data');
-    $this->getJson('/api/v1/audit-logs?date_from='.CarbonImmutable::tomorrow()->toDateString())->assertJsonCount(0, 'data');
+    $this->getJson('/api/v1/audit-logs?date_from='.CarbonImmutable::tomorrow(config('hcms.display_timezone'))->toDateString())->assertJsonCount(0, 'data');
     $this->getJson('/api/v1/audit-logs?date_to='.CarbonImmutable::today(config('hcms.display_timezone'))->toDateString())->assertJsonCount(2, 'data');
 });
 

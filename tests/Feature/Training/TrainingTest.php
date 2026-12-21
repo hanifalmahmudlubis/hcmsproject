@@ -150,7 +150,7 @@ it('shows only own enrollments (IDOR)', function () {
 });
 
 it('reminds owners and hr_training of certifications expiring in 60 and 30 days, once per day', function () {
-    $mk = fn (int $days, Employee $e) => Certification::factory()->create(['employee_id' => $e->id, 'expires_at' => today()->addDays($days), 'issued_at' => today()->subYear()]);
+    $mk = fn (int $days, Employee $e) => Certification::factory()->create(['employee_id' => $e->id, 'expires_at' => today(config('hcms.display_timezone'))->addDays($days), 'issued_at' => today(config('hcms.display_timezone'))->subYear()]);
     $c60 = $mk(60, $this->team['staf'][1]);
     $c30 = $mk(30, $this->team['other'][1]);
     $mk(45, $this->team['staf'][1]);

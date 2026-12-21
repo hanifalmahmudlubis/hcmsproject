@@ -72,7 +72,7 @@ Artisan::command('certifications:remind-expiring', function () {
     foreach (config('hcms.training.expiry_reminder_days') as $days) {
         Certification::query()->with('employee.user')->whereDate('expires_at', $today->addDays($days)->toDateString())->each(function ($cert) use ($managers, $days, $today, &$sent) {
             foreach ($managers->concat([$cert->employee->user])->filter()->unique('id') as $user) {
-                $done = $user->notifications()->where('type', CertificationExpiring::class)->where('created_at', '>=', $today)
+                $done = $user->notifications()->where('type', CertificationExpiring::class)->where('created_at', '>=', $today->utc()) // created_at disimpan UTC
                     ->whereRaw("(data::jsonb)->>'certification_id' = ? and (data::jsonb)->>'days' = ?", [$cert->public_id, (string) $days])->exists();
                 if (! $done) {
                     $user->notify(new CertificationExpiring($cert, $days));

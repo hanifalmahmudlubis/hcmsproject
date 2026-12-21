@@ -87,3 +87,43 @@ Tidak dicatat dalam plain text: password, token, NIK, rekening (masking: `****12
 
 ### Token integrasi (Tahap 13B)
 Token integrasi default-deny: middleware `token.scope` menolak (403 `TOKEN_ABILITY_DENIED`) endpoint tanpa `abilities:` eksplisit. Endpoint baca yang diizinkan: `employees.read` → GET /employees, /employees/{id}; `attendance.read` → GET /attendance/summary; `payroll.read` → GET /payroll/runs/{run}, /items. `leave.read` belum punya endpoint. Role `integration` memegang `employee.view`, `attendance.view`, `payroll.view` (dan melihat seluruh karyawan, dibatasi ability). Tidak ada endpoint tulis. Token user (`['*']`) tidak terpengaruh.
+
+## 9. Keamanan — matriks kontrol → test
+Hasil pengujian T2 (otomatis + pentest hidup). Path test relatif ke `tests/Feature/`; `Sec` = `Security/SecurityAcceptanceTest.php`. Status: ✅ diuji · 🟨 sebagian · ❌ belum ada kontrol/test · ⏸ belum dibangun.
+
+| Kontrol (docs/09) | Status | Bukti |
+|---|---|---|
+| §3 Scope Employee = diri sendiri; Manager = subtree; HR = semua | ✅ | `Employee/VisibleToScopeTest.php` (employee/manager/HR, unit lain, penugasan berakhir) |
+| §3 Data di luar scope → 404 (IDOR/BOLA) di tiap resource ber-ID | ✅ | `System/HardeningTest.php` dataset "404 to employee A for resources of B"; `Employee/EmployeeApiTest.php` "404 for employees outside scope"; `Document/DocumentTest.php` "cross-employee is 404"; `Recruitment/RecruitmentTest.php` |
+| §3 HR per site (`hr_scope_unit_id`) | ⏸ | Belum ada kolom; `shortcut:` di `Employee::scopeVisibleTo` |
+| §3 Slip BOD hanya `payroll_approver` | ✅ | `System/HardeningTest.php` "shows BOD payslips only to payroll approvers" |
+| §3 Super admin tanpa akses gaji | ✅ | `Foundation/RbacAndNavigationTest.php`; `Sec` "keeps super admin out of payroll" |
+| §2 Employee ditolak di semua layar/endpoint HR, payroll, settings, rekrutmen | ✅ | `Sec` "forbids a plain employee on every HR, payroll…" (sweep rute asli) |
+| §2 Semua rute butuh login (web redirect, API 401) | ✅ | `Sec` "requires authentication on every route…" (sweep ±350 rute) |
+| §4 Password min 10 + huruf + angka (+ uncompromised di produksi) | 🟨 | `Sec` "enforces the password policy". Aturan terpasang di `Password::defaults`, tetapi belum ada alur ganti/reset password yang memakainya |
+| §4 Reset password via email bertoken sekali pakai | ⏸ | Belum ada route/flow |
+| §4 Rate limit login 5/menit + 20/jam per email; log gagal | ✅ | `Foundation/WebAuthTest.php` "rate limits login attempts to 5 per minute"; `Auth/TwoFactorTest.php` "lockout per email 20/jam walau IP berganti"; `System/SecurityTest.php` "rate limits API login (429)"; `Sec` "never writes passwords or tokens…" |
+| §4 Pesan login generik (tanpa enumerasi user) | 🟨 | `Foundation/WebAuthTest.php` "generic message"; `Sec` (pesan identik). Selisih waktu respons (hash dilewati untuk email tak dikenal) belum ditutup — lihat temuan Low |
+| §4 Session httponly + samesite lax, regenerate setelah login | ✅ | `Sec` "uses safe session cookie settings"; `Foundation/WebAuthTest.php` "regenerates session". Flag `secure` bergantung `SESSION_SECURE_COOKIE` (wajib diset di produksi) |
+| §4 2FA TOTP: wajib untuk 4 role, challenge, recovery code, anti-replay, throttle, reset | ✅ | `Auth/TwoFactorTest.php` (9 test) + `Sec` "requires 2FA for exactly the roles" |
+| §4 Karyawan INACTIVE/TERMINATED → user nonaktif, sesi & token dicabut | ✅ | `Auth/TwoFactorTest.php` "TERMINATED/INACTIVE menonaktifkan user"; `System/HardeningTest.php` "kills remember me…", "logs out an inactive user"; `System/UserAccessTest.php` |
+| §4 Token API: expiry, revoke, abilities minimal | ✅ | `System/IntegrationTokenTest.php`; `System/IntegrationAbilityTest.php` (default-deny `token.scope`, tanpa endpoint tulis); `Foundation/ApiAuthTest.php` "revokes the token on logout" |
+| §5 RLS semua tabel `public` (TC-SEC-02) | ✅ | `Foundation/DatabaseSecurityTest.php` (`pg_class.relrowsecurity`) |
+| §5 Storage privat + signed URL ≤ 5 menit | ✅ | `Document/DocumentTest.php` "downloads via a 5-minute signed URL; tampered or expired"; `Payroll/PayrollPublishTest.php` E2E #5 |
+| §6 SQL injection | ✅ | `Sec` "does not 500 on SQL injection strings" (semua GET API ber-filter) |
+| §6 XSS: rich text disanitasi, Blade escape | ✅ | `Announcement/AnnouncementTest.php` "sanitizes XSS vectors"; pentest hidup: reason/tujuan/judul `<script>` ter-escape di semua halaman |
+| §6 CSRF web | ✅ | `Sec` "refuses form posts without a CSRF token" (middleware dipaksa aktif; tanpa pengecualian; semua rute tulis di grup `web`) |
+| §6 Mass assignment | ✅ | `Sec` "ignores mass-assigned owner/status/days fields" + "no model is fully unguarded" |
+| §6 Upload berbahaya (.php→.jpg, MIME isi, ukuran, nama random, privat) | ✅ | `System/HardeningTest.php` "rejects a .php renamed to .jpg on upload endpoints"; `Document/DocumentTest.php`; `Recruitment/RecruitmentTest.php` "rejects bots and bad uploads"; `Sec` "rejects path traversal" |
+| §6 SSRF webhook | ⏸ | Tidak ada fitur webhook |
+| §6 Brute force login & OTP | ✅ | `Foundation/WebAuthTest.php`; `Auth/TwoFactorTest.php` "challenge di-throttle 5/menit"; `Recruitment/RecruitmentTest.php` "throttles public applications" |
+| §6 Data exposure: Resource eksplisit, tanpa NIK/NPWP/rekening di list | ✅ | `Employee/EmployeeApiTest.php` "no sensitive fields", "detail masked"; `Sec` "stores NIK, NPWP and bank account encrypted" |
+| §6 Enkripsi kolom sensitif at-rest (NIK/NPWP/rekening) | ✅ | `Sec` "stores NIK, NPWP and bank account encrypted at rest"; `Employee/EmployeeApiTest.php` "encrypted NIK" |
+| §6 Tidak ada rahasia di log | ✅ | `Sec` "never writes passwords or tokens to the audit log"; `System/AuditLogTest.php` "masks nested old/attributes values" |
+| §6 Security headers | 🟨 | `System/HardeningTest.php`; `Sec` "full set of security headers" (X-Frame, nosniff, Referrer-Policy, HSTS saat HTTPS). **CSP belum dipasang** (disengaja, lihat komentar `SecurityHeaders`) |
+| §6 `composer audit` di CI | ✅ | `.github/workflows/ci.yml` (langkah "Composer audit") |
+| §7 Consent kandidat + anonimisasi setelah retensi | ✅ | `Recruitment/RecruitmentTest.php` "anonymizes candidates past retention" |
+| §7 Retensi foto absen 90 hari lalu dihapus | ❌ | Belum ada command/jadwal penghapusan foto absensi |
+| §8 Audit log: login/gagal login, perubahan sensitif, approval, payroll, role, token | ✅ | `System/AuditLogTest.php`, `System/UserAccessTest.php` ("audits the change"), `System/IntegrationTokenTest.php`, `Employee/EmployeeApiTest.php` ("logs sensitive field changes without values"), `Acceptance/AuditAcceptanceTest.php` |
+| Redirect login tidak mengikuti parameter (open redirect) | ✅ | `Sec` "does not follow redirect parameters on login" |
+| Regresi: `GET /payroll/periods` 500 saat periode sudah punya run | ✅ | `Sec` "lists payroll periods that already have runs" |
