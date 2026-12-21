@@ -53,7 +53,8 @@ class EmployeeRequest extends FormRequest
             'join_date' => [$required, 'date'],
             'permanent_date' => ['nullable', 'date', 'after_or_equal:join_date'],
             'end_date' => ['nullable', 'date', 'required_if:status,INACTIVE,TERMINATED'],
-            'status' => [$employee ? 'sometimes' : 'prohibited', 'required', Rule::enum(EmployeeStatus::class)],
+            // Karyawan baru selalu ACTIVE (default DB); status hanya diubah lewat update (nonaktifkan, FR-EMP-01).
+            'status' => $employee ? ['sometimes', 'required', Rule::enum(EmployeeStatus::class)] : ['prohibited'],
         ];
     }
 }

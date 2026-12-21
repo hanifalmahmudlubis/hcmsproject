@@ -246,8 +246,8 @@ Legenda: ⬜ belum · 🟦 kerangka (Tahap 1) · 🟨 sedang dikerjakan · ✅ s
 |---|---|---|
 | Fondasi (auth, layout, CI) | 0 | ✅ |
 | Kerangka semua modul | 1 | ✅ |
-| Employee | 2 | 🟦 |
-| Organization & BOD | 2 | 🟦 |
+| Employee | 2 | ✅ |
+| Organization & BOD | 2 | ✅ |
 | Approval Engine | 3 | 🟦 |
 | Attendance | 4 | 🟦 |
 | Leave | 5 | 🟦 |
@@ -272,6 +272,7 @@ Legenda: ⬜ belum · 🟦 kerangka (Tahap 1) · 🟨 sedang dikerjakan · ✅ s
 - **Rekrutmen:** halaman karir `/careers` dan API `/api/v1/public/jobs*` publik (apply: limiter `public-apply` 5/jam/IP).
 - **Dokumen (Tahap 11):** FK `employee_assignments.sk_document_id → documents` ditambahkan via migration baru.
 - **Sistem:** `GET/DELETE /integration-tokens` belum ada di docs/08; `/audit-logs` ditambahkan.
+- **Tahap 2:** import karyawan sinkron (bukan async/job) — cukup untuk ≤ 5.000 baris; pindah ke queue bila lebih besar. Nonaktif karyawan = status + `end_date` (assignment aktif tidak ditutup otomatis — resolver sudah mengabaikan karyawan non-aktif). FR-EMP-07 (karyawan ajukan perubahan data) belum dibuat.
 - Nama tabel mengikuti docs/07 (`documents`, `training_participants`, `payroll_items`), bukan nama di brief.
 
 

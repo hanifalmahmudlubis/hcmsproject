@@ -24,6 +24,19 @@ return [
     // Semua timestamp disimpan UTC (APP_TIMEZONE=UTC); ini zona tampilan default.
     'display_timezone' => env('HCMS_DISPLAY_TIMEZONE', 'Asia/Jakarta'),
 
+    'attendance' => [
+        // Akurasi GPS (meter) di atas ini → LOW_ACCURACY (AC FR-ATT-02: ≤ 50 m dianggap valid).
+        'max_accuracy_m' => (int) env('HCMS_ATT_MAX_ACCURACY_M', 50),
+        // FR-ATT-03: true = check-in di luar area ditolak; false = diizinkan dengan alasan wajib.
+        'block_outside_area' => (bool) env('HCMS_ATT_BLOCK_OUTSIDE', false),
+        // FR-ATT-04: foto selfie wajib saat absen.
+        'photo_required' => (bool) env('HCMS_ATT_PHOTO_REQUIRED', true),
+        // Disk PRIVATE untuk foto (produksi: disk S3 Supabase private bucket). Jangan pakai disk 'public'.
+        'photo_disk' => env('HCMS_ATT_PHOTO_DISK', 'local'),
+        // Check-out boleh menutup check-in terbuka maksimal sekian jam (shift malam lintas tanggal).
+        'max_shift_hours' => 20,
+    ],
+
     'payroll' => [
         // Cut-off data absen/lembur: tanggal mulai (bulan lalu) s/d tanggal akhir (bulan ini).
         'cutoff_start_day' => 21,
@@ -35,8 +48,8 @@ return [
     | status: skeleton | in_progress | done
     */
     'features' => [
-        'employee' => ['label' => 'Karyawan', 'status' => 'skeleton', 'stage' => 2],
-        'organization' => ['label' => 'Organisasi', 'status' => 'skeleton', 'stage' => 2],
+        'employee' => ['label' => 'Karyawan', 'status' => 'done', 'stage' => 2],
+        'organization' => ['label' => 'Organisasi', 'status' => 'done', 'stage' => 2],
         'approval' => ['label' => 'Persetujuan', 'status' => 'skeleton', 'stage' => 3],
         'attendance' => ['label' => 'Absensi', 'status' => 'skeleton', 'stage' => 4],
         'leave' => ['label' => 'Cuti', 'status' => 'skeleton', 'stage' => 5],

@@ -42,6 +42,9 @@ class SaveEmployee
         $employee->fill($data);
         $statusChanged = $employee->isDirty('status');
         $employee->save();
+        if ($isNew) {
+            $employee->refresh(); // muat default DB (status ACTIVE, ptkp_status TK/0)
+        }
 
         $log = fn (string $event, string $message, array $props = []) => activity()->performedOn($employee)->causedBy($actor)
             ->event($event)->withProperties($props)->log($message);

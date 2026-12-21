@@ -32,7 +32,9 @@ class ListEmployees
             ->when($excludeSelf, fn (Builder $q) => $q->where(fn (Builder $w) => $w->whereNull('user_id')->orWhere('user_id', '!=', $user->id)))
             ->when($search !== '', fn (Builder $q) => $q->where(fn (Builder $w) => $w
                 ->where('full_name', 'ilike', '%'.addcslashes($search, '%_\\').'%')
-                ->orWhere('employee_number', 'ilike', addcslashes($search, '%_\\').'%')))
+                ->orWhere('employee_number', 'ilike', addcslashes($search, '%_\\').'%')
+                // NIK KTP terenkripsi: hanya cocok persis lewat hash (FR-EMP-09).
+                ->when(preg_match('/^\d{16}$/', $search) === 1, fn (Builder $w) => $w->orWhere('nik_ktp_hash', Employee::hashNik($search)))))
             ->when($filters['status'] ?? null, fn (Builder $q, string $status) => $q->where('status', $status))
             ->when($unit, fn (Builder $q) => $activePosition($q, fn (Builder $p) => $p->whereHas('orgUnit', fn (Builder $u) => $u->where('code', $unit))))
             ->when($level !== null && $level !== '', fn (Builder $q) => $activePosition($q, fn (Builder $p) => $p->where('bod_level', (int) $level)))

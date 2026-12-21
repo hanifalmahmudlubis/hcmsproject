@@ -103,10 +103,14 @@ class ImportEmployees
     {
         $handle = fopen($path, 'r');
         $first = $handle ? (string) fgets($handle) : '';
-        $first = preg_replace('/^\xEF\xBB\xBF/', '', $first) ?? '';
+        $first = $this->utf8(preg_replace('/^\xEF\xBB\xBF/', '', $first) ?? '');
         // Excel berlokal Indonesia menyimpan CSV dengan ';'.
         $delimiter = substr_count($first, ';') > substr_count($first, ',') ? ';' : ',';
         $header = array_map(fn ($h) => strtolower(trim((string) $h)), str_getcsv($first, $delimiter, '"', ''));
+
+        foreach (array_unique(array_diff_assoc($header, array_unique($header))) as $duplicate) {
+            $this->error(1, $duplicate, __('Kolom muncul lebih dari sekali di header.'));
+        }
 
         foreach (array_diff(self::REQUIRED, $header) as $missing) {
             $this->error(1, $missing, __('Kolom wajib tidak ada di header.'));
@@ -136,7 +140,7 @@ class ImportEmployees
             }
             $row = array_fill_keys(self::COLUMNS, null);
             foreach (array_combine($header, $cells) as $column => $value) {
-                $value = trim((string) $value);
+                $value = $this->utf8(trim((string) $value));
                 $row[$column] = $value === '' ? null : $value;
             }
             $rows[$line] = $row;
@@ -203,6 +207,12 @@ class ImportEmployees
             'is_primary' => true,
             'effective_from' => $row['join_date'],
         ]);
+    }
+
+    /** File dari Excel Windows sering ANSI (Windows-1252), bukan UTF-8; PostgreSQL & JSON menolak byte non-UTF-8. */
+    private function utf8(string $value): string
+    {
+        return mb_check_encoding($value, 'UTF-8') ? $value : mb_convert_encoding($value, 'UTF-8', 'Windows-1252');
     }
 
     private function error(int $row, string $column, string $message): void

@@ -53,9 +53,11 @@ Dokumentasi interaktif: `/docs/api` (Scramble, generate dari FormRequest & Resou
 | POST | `/employees` | employee.create |
 | GET | `/employees/{id}` | employee.view / self |
 | PATCH | `/employees/{id}` | employee.update |
-| POST | `/employees/import` | employee.import (async, return job id) |
+| POST | `/employees/import` | employee.import — CSV ≤ 2 MB / 5.000 baris, **sinkron** all-or-nothing: `201 {data:{created}}` atau `422 IMPORT_INVALID` dengan `details.rows[]` (row, column, message). Template: `GET /employees/import/template` |
 | GET | `/employees/{id}/family` · POST · PATCH | employee.update / self-request |
-| POST | `/employees/{id}/assignments` | employee.mutate (mutasi/promosi) |
+| GET | `/employees/{id}/assignments` | view (self/scope) — riwayat jabatan |
+| POST | `/employees/{id}/assignments` | employee.mutate (mutasi/promosi); `409 POSITION_ALREADY_FILLED` |
+| GET · POST | `/employees/{id}/salaries` | employee.update (HR) — riwayat gaji pokok (effective date) |
 | GET | `/org-units?tree=1` · POST · PATCH | org.view / org.manage |
 | GET | `/positions` · POST · PATCH | org.manage |
 | GET | `/employees/{id}/supervisor` | — (hasil resolver) |

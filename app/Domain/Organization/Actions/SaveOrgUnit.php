@@ -7,6 +7,7 @@ namespace App\Domain\Organization\Actions;
 use App\Domain\Organization\Models\OrgUnit;
 use App\Models\User;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /** Buat/ubah unit organisasi (FR-ORG-01). Tanpa hard delete: nonaktif lewat effective_to. */
@@ -26,10 +27,14 @@ class SaveOrgUnit
         }
 
         $event = $unit->exists ? 'updated' : 'created';
-        $unit->fill(Arr::except($data, 'parent_code'))->save();
 
-        activity()->performedOn($unit)->causedBy($by)->event($event)
-            ->withProperties(['changes' => $unit->getChanges() ?: $unit->getAttributes()])->log("org_unit.$event");
+        // Simpan + audit log atomik.
+        DB::transaction(function () use ($unit, $data, $by, $event) {
+            $unit->fill(Arr::except($data, 'parent_code'))->save();
+
+            activity()->performedOn($unit)->causedBy($by)->event($event)
+                ->withProperties(['changes' => $unit->getChanges() ?: $unit->getAttributes()])->log("org_unit.$event");
+        });
 
         return $unit;
     }

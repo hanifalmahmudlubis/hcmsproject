@@ -9,6 +9,7 @@ use App\Domain\Organization\Models\OrgUnit;
 use App\Domain\Organization\Models\Position;
 use App\Models\User;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /** Buat/ubah jabatan (FR-ORG-02/03). Relasi dikirim sebagai kode, bukan id. */
@@ -41,10 +42,14 @@ class SavePosition
         }
 
         $event = $position->exists ? 'updated' : 'created';
-        $position->fill(Arr::except($data, ['org_unit_code', 'grade_code', 'parent_position_code']))->save();
 
-        activity()->performedOn($position)->causedBy($by)->event($event)
-            ->withProperties(['changes' => $position->getChanges() ?: $position->getAttributes()])->log("position.$event");
+        // Simpan + audit log atomik.
+        DB::transaction(function () use ($position, $data, $by, $event) {
+            $position->fill(Arr::except($data, ['org_unit_code', 'grade_code', 'parent_position_code']))->save();
+
+            activity()->performedOn($position)->causedBy($by)->event($event)
+                ->withProperties(['changes' => $position->getChanges() ?: $position->getAttributes()])->log("position.$event");
+        });
 
         return $position;
     }

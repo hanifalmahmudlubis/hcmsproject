@@ -89,12 +89,30 @@ class EmployeeController extends Controller
         return new FamilyMemberResource($member);
     }
 
+    /** Riwayat jabatan/mutasi (FR-EMP-06), terbaru dulu. */
+    public function assignmentIndex(Request $request, string $employee): AnonymousResourceCollection
+    {
+        $model = $this->findVisibleEmployee($request->user(), $employee);
+        Gate::authorize('view', $model);
+
+        return AssignmentResource::collection($model->assignments()->with('position.orgUnit')->orderByDesc('effective_from')->get());
+    }
+
     public function assignmentStore(AssignmentRequest $request, string $employee, AssignPosition $assign): JsonResponse
     {
         $model = $this->findVisibleEmployee($request->user(), $employee);
         Gate::authorize('mutate', $model);
 
         return (new AssignmentResource($assign->handle($model, $request->validated(), $request->user())))->response()->setStatusCode(201);
+    }
+
+    /** Riwayat gaji pokok — hanya HR pengelola (EmployeePolicy::viewSalary). */
+    public function salaryIndex(Request $request, string $employee): AnonymousResourceCollection
+    {
+        $model = $this->findVisibleEmployee($request->user(), $employee);
+        Gate::authorize('viewSalary', $model);
+
+        return SalaryResource::collection($model->salaries()->orderByDesc('effective_from')->get());
     }
 
     public function salaryStore(SalaryRequest $request, string $employee, AddSalary $add): JsonResponse

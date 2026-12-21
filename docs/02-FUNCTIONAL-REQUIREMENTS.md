@@ -8,7 +8,7 @@ Format ID: `FR-<MODUL>-<nomor>`. AC = Acceptance Criteria (Given/When/Then ringk
 
 | ID | Requirement |
 |---|---|
-| FR-EMP-01 | HR dapat membuat, mengubah, menonaktifkan karyawan (soft delete; tidak hard delete) |
+| FR-EMP-01 | HR dapat membuat, mengubah, menonaktifkan karyawan (status INACTIVE/TERMINATED + `end_date`; tidak hard delete) |
 | FR-EMP-02 | Data inti: NIK karyawan (nomor induk perusahaan, unik), NIK KTP (16 digit, terenkripsi), nama, tempat/tgl lahir, jenis kelamin, agama, status nikah, alamat, telepon, email kantor |
 | FR-EMP-03 | Data kepegawaian: status (tetap/PKWT/outsourcing/magang), tanggal masuk, tanggal pengangkatan, jabatan, unit, grade, lokasi kerja, atasan langsung (diturunkan dari jabatan, bisa override) |
 | FR-EMP-04 | Data payroll: gaji pokok, rekening bank, NPWP, status PTKP (TK/0…K/3), no. BPJS Kesehatan & Ketenagakerjaan |

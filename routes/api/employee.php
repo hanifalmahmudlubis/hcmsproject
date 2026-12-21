@@ -13,8 +13,10 @@ Route::controller(EmployeeController::class)->prefix('employees')->name('employe
     Route::get('/{employee}/family', 'familyIndex')->name('family.index');
     Route::post('/{employee}/family', 'familyStore')->middleware('can:employee.update')->name('family.store');
     Route::patch('/{employee}/family/{familyMember}', 'familyUpdate')->middleware('can:employee.update')->name('family.update');
+    Route::get('/{employee}/assignments', 'assignmentIndex')->name('assignments.index');
     Route::post('/{employee}/assignments', 'assignmentStore')->middleware('can:employee.mutate')->name('assignments.store');
     // Tambahan dokumen (belum ada di docs/08): riwayat gaji pokok berbasis effective date.
+    Route::get('/{employee}/salaries', 'salaryIndex')->middleware('can:employee.update')->name('salaries.index');
     Route::post('/{employee}/salaries', 'salaryStore')->middleware('can:employee.update')->name('salaries.store');
     Route::get('/{employee}/supervisor', 'supervisor')->name('supervisor');
 });
