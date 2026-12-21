@@ -10,6 +10,7 @@ use App\Models\Concerns\HasPublicId;
 use App\Models\User;
 use Database\Factories\Document\DocumentFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -33,6 +34,26 @@ class Document extends Model
             'expires_at' => 'immutable_date',
             'size' => 'integer',
         ];
+    }
+
+    /**
+     * Dokumen yang boleh dibaca user (FR-DOC-03): HR semua; pemilik miliknya; atasan (document.view)
+     * hanya kategori di hcms.documents.supervisor_categories milik bawahan dalam Employee::visibleTo.
+     *
+     * @param  Builder<self>  $query
+     */
+    public function scopeReadableBy(Builder $query, User $user): void
+    {
+        if ($user->can('document.manage')) {
+            return;
+        }
+        $query->where(function (Builder $q) use ($user) {
+            $q->where('documents.employee_id', $user->employee?->id ?? 0);
+            if ($user->can('document.view')) {
+                $q->orWhere(fn (Builder $t) => $t->whereIn('documents.category', config('hcms.documents.supervisor_categories'))
+                    ->whereIn('documents.employee_id', Employee::query()->visibleTo($user)->select('employees.id')));
+            }
+        });
     }
 
     /** @return BelongsTo<Employee, $this> */

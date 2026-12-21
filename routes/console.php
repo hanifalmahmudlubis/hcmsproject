@@ -1,6 +1,7 @@
 <?php
 
 use App\Domain\Attendance\Services\DailyStatusCalculator;
+use App\Domain\Document\Actions\RemindExpiringDocuments;
 use App\Domain\Employee\Models\Employee;
 use App\Domain\Leave\Models\LeaveBalance;
 use App\Domain\Leave\Services\LeaveBalanceService;
@@ -43,3 +44,9 @@ Artisan::command('leave:rollover {year : tahun yang ditutup}', function (LeaveBa
 })->purpose('Rollover saldo cuti tahunan + carry-over');
 
 Schedule::command('leave:rollover', [now(config('hcms.display_timezone'))->subYear()->year])->yearlyOn(1, 1, '00:30')->timezone(config('hcms.display_timezone'));
+
+// FR-DOC-04: pengingat dokumen kedaluwarsa H-30 & H-7 (idempotent per dokumen/H-n/penerima).
+Artisan::command('documents:remind-expiring', fn (RemindExpiringDocuments $remind) => $this->info('Pengingat dokumen terkirim: '.$remind->handle()))
+    ->purpose('Kirim notifikasi dokumen yang segera kedaluwarsa');
+
+Schedule::command('documents:remind-expiring')->dailyAt('07:00')->timezone(config('hcms.display_timezone'))->withoutOverlapping();

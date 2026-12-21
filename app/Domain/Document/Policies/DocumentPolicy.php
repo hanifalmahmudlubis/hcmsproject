@@ -7,7 +7,7 @@ namespace App\Domain\Document\Policies;
 use App\Domain\Document\Models\Document;
 use App\Models\User;
 
-/** Kerangka Tahap 1: default deny; aturan scope data menyusul di tahap modul. */
+/** Aturan baca lintas-karyawan ada di Document::scopeReadableBy; Policy ini untuk aksi tulis. */
 class DocumentPolicy
 {
     public function viewAny(User $user): bool
@@ -17,9 +17,7 @@ class DocumentPolicy
 
     public function view(User $user, Document $document): bool
     {
-        // shortcut: document.view (atasan) belum diberi akses; scope tim menyusul di Tahap 11.
-        return $user->can('document.manage')
-            || $document->employee_id === $user->employee?->id;
+        return Document::query()->readableBy($user)->whereKey($document->id)->exists();
     }
 
     public function create(User $user): bool

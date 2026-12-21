@@ -8,6 +8,7 @@ use App\Models\Concerns\HasPublicId;
 use App\Models\User;
 use Database\Factories\Announcement\AnnouncementFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -32,6 +33,19 @@ class Announcement extends Model
             'publish_at' => 'immutable_datetime',
             'expire_at' => 'immutable_datetime',
         ];
+    }
+
+    /**
+     * Sedang tayang; pin dulu, lalu terbaru.
+     *
+     * @param  Builder<self>  $query
+     */
+    public function scopeActive(Builder $query): void
+    {
+        $now = now();
+        $query->where(fn ($q) => $q->whereNull('publish_at')->orWhere('publish_at', '<=', $now))
+            ->where(fn ($q) => $q->whereNull('expire_at')->orWhere('expire_at', '>', $now))
+            ->orderByDesc('is_pinned')->orderByDesc('publish_at')->orderByDesc('id');
     }
 
     /** @return BelongsTo<User, $this> */

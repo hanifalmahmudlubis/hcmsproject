@@ -58,6 +58,15 @@ return [
         'cutoff_end_day' => 20,
     ],
 
+    'documents' => [
+        // FR-DOC-02/05: disk PRIVATE (produksi: bucket S3 private), maks 5 MB (di FormRequest).
+        'disk' => env('HCMS_DOCUMENTS_DISK', 'local'),
+        // FR-DOC-03: kategori yang boleh dibaca atasan (document.view) atas bawahannya.
+        'supervisor_categories' => ['CONTRACT', 'SK', 'CERTIFICATE'],
+        // FR-DOC-04: pengingat kedaluwarsa pada H-n.
+        'remind_days' => [30, 7],
+    ],
+
     'system' => [
         // Masa berlaku default token integrasi (hari, 1–365). docs/09 §4: "integration sesuai setting".
         'integration_token_days' => (int) env('HCMS_INTEGRATION_TOKEN_DAYS', 90),
