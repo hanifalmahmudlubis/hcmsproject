@@ -71,7 +71,14 @@ Dokumentasi interaktif: `/docs/api` (Scramble, generate dari FormRequest & Resou
 | GET | `/attendance?employee_id=&month=2026-12` | rekap (scope) |
 | POST | `/attendance-corrections` | date, requested_in, requested_out, reason |
 | GET | `/attendance/summary?month=&org_unit_id=` | rekap unit |
-| GET/POST | `/holidays` | HR |
+| GET/POST | `/holidays` | GET semua karyawan (`?year=`), POST HR |
+| GET/POST/PATCH | `/work-locations`, `/work-locations/{id}` | HR (`attendance.manage`); master tanpa `public_id` → `id` integer |
+| GET/POST/PATCH | `/work-schedules`, `/work-schedules/{id}` | HR; `work_days` ISO 1–7, `end_time < start_time` = shift malam |
+
+Catatan Tahap 4:
+- `requested_in`/`requested_out` koreksi = jam lokal `HH:MM` (timezone lokasi kerja), minimal satu; pulang ≤ masuk = keesokan hari. Koreksi PENDING ganda di tanggal sama → `409 CORRECTION_ALREADY_PENDING`.
+- `GET /attendance?employee_id=` karyawan lain butuh `attendance.view` + dalam scope, selain itu 404. `org_unit_id` di rekap = **kode** unit (konsisten dengan filter karyawan).
+- Foto absen tidak pernah berupa URL publik; diunduh lewat route web ber-otorisasi `GET /attendance/{id}/photo/{in|out}`.
 
 Contoh response check-in `201`:
 ```json
@@ -105,12 +112,17 @@ Request:
 | Method | Endpoint | Catatan |
 |---|---|---|
 | GET | `/approvals/inbox?type=LEAVE` | yang menunggu saya (termasuk delegasi & role) |
-| GET | `/approvals/{id}` | detail + approvable + riwayat |
-| POST | `/approvals/{id}/approve` | note? |
-| POST | `/approvals/{id}/reject` | note (wajib) |
-| POST | `/approvals/{id}/return` | note (wajib) |
-| GET/POST/DELETE | `/approval-delegations` | |
-| GET/PUT | `/approval-flows/{type}` | admin |
+| GET | `/approvals/{id}` | detail + approvable (`type`, `requester_name`, `context`) + riwayat `actions` + `can_act`; bukan partisipan → 404 |
+| POST | `/approvals/{id}/approve` | note?, step? |
+| POST | `/approvals/{id}/reject` | note (wajib), step? |
+| POST | `/approvals/{id}/return` | note (wajib), step? |
+| POST | `/approvals/{id}/resubmit` | pemohon; RETURNED → PENDING |
+| POST | `/approvals/{id}/cancel` | pemohon; note?. PENDING/RETURNED → CANCELLED, APPROVED → CANCEL_PENDING |
+| GET/POST/DELETE | `/approval-delegations` | POST: `delegatee_id` (public_id user aktif ≠ diri), `request_type?`, `start_date ≥ hari ini`, `end_date ≥ start_date`; overlap delegator+jenis → 422. DELETE hanya delegator & belum lewat |
+| GET/PUT | `/approval-flows/{type}` | admin (`approval.flow.manage`). PUT `{name?, steps:[{sequence, name, approver_type, approver_value, condition?, sla_hours?}]}` mengganti semua step; USER → `approver_value` = public_id user |
+
+`step` = `current_step.sequence` yang dilihat approver; bila sudah berubah (klik ganda / approver lain lebih dulu) → `409 APPROVAL_ALREADY_PROCESSED`.
+`condition`: `{"field","op","value"}` dengan op `> >= < <= == in`, atau `{"any":[...]}` / `{"all":[...]}` bersarang (maks 5 tingkat).
 
 ### Payroll
 | Method | Endpoint | Permission |

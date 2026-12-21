@@ -8,9 +8,8 @@ use App\Domain\Approval\Models\ApprovalFlowStep;
 use App\Domain\Approval\Models\ApprovalRequest;
 use Database\Seeders\ApprovalFlowSeeder;
 use Illuminate\Database\QueryException;
-use Laravel\Sanctum\Sanctum;
 
-dataset('open approval pages', ['/approvals', '/approvals/abc', '/approval-delegations']);
+dataset('open approval pages', ['/approvals', '/approval-delegations', '/notifications']);
 dataset('flow pages', ['/settings/approval-flows', '/settings/approval-flows/LEAVE']);
 
 it('opens approval pages for any employee', function (string $url) {
@@ -21,29 +20,6 @@ it('opens flow settings only with approval.flow.manage', function (string $url) 
     $this->actingAs(userWithRole('super_admin'))->get($url)->assertOk();
     $this->actingAs(userWithRole())->get($url)->assertForbidden();
 })->with('flow pages');
-
-it('returns 501 for approval api stubs', function (string $method, string $uri) {
-    Sanctum::actingAs(userWithRole());
-
-    $this->json($method, "/api/v1$uri")->assertStatus(501)->assertJsonPath('error.code', 'NOT_IMPLEMENTED');
-})->with([
-    ['GET', '/approvals/inbox'],
-    ['GET', '/approvals/abc'],
-    ['POST', '/approvals/abc/approve'],
-    ['POST', '/approvals/abc/reject'],
-    ['POST', '/approvals/abc/return'],
-    ['GET', '/approval-delegations'],
-    ['POST', '/approval-delegations'],
-    ['DELETE', '/approval-delegations/abc'],
-]);
-
-it('guards approval-flow api with approval.flow.manage', function (string $method) {
-    Sanctum::actingAs(userWithRole());
-    $this->json($method, '/api/v1/approval-flows/LEAVE')->assertForbidden();
-
-    Sanctum::actingAs(userWithRole('super_admin'));
-    $this->json($method, '/api/v1/approval-flows/LEAVE')->assertStatus(501)->assertJsonPath('error.code', 'NOT_IMPLEMENTED');
-})->with(['GET', 'PUT']);
 
 it('creates approval models from factories', function () {
     ApprovalFlowStep::factory()->create();

@@ -63,6 +63,14 @@
         <header class="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-gray-200 bg-white px-4 sm:px-6">
             <button type="button" class="rounded p-2 text-gray-600 lg:hidden" @click="nav = true" aria-label="{{ __('Buka menu') }}"><x-ui.icon name="bars-3" /></button>
             <div class="flex-1"></div>
+            @php $unread = $user->unreadNotifications()->count(); @endphp
+            <a href="{{ route('notifications.index') }}" class="relative rounded-md p-2 text-gray-600 hover:bg-gray-100"
+               aria-label="{{ $unread ? __(':n notifikasi belum dibaca', ['n' => $unread]) : __('Notifikasi') }}">
+                <x-ui.icon name="bell" class="size-5" />
+                @if ($unread)
+                    <span class="absolute -right-0.5 -top-0.5 min-w-4 rounded-full bg-danger-600 px-1 text-center text-[10px] font-semibold leading-4 text-white" aria-hidden="true">{{ $unread > 99 ? '99+' : $unread }}</span>
+                @endif
+            </a>
             <a href="{{ route('profile.show') }}" class="hidden text-sm text-gray-700 hover:underline sm:block">{{ $user->name }}</a>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf

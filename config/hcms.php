@@ -50,7 +50,7 @@ return [
     'features' => [
         'employee' => ['label' => 'Karyawan', 'status' => 'done', 'stage' => 2],
         'organization' => ['label' => 'Organisasi', 'status' => 'done', 'stage' => 2],
-        'approval' => ['label' => 'Persetujuan', 'status' => 'skeleton', 'stage' => 3],
+        'approval' => ['label' => 'Persetujuan', 'status' => 'done', 'stage' => 3],
         'attendance' => ['label' => 'Absensi', 'status' => 'skeleton', 'stage' => 4],
         'leave' => ['label' => 'Cuti', 'status' => 'skeleton', 'stage' => 5],
         'permission' => ['label' => 'Izin', 'status' => 'skeleton', 'stage' => 5],

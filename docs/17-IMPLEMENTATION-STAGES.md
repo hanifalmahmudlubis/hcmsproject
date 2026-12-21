@@ -248,7 +248,7 @@ Legenda: ⬜ belum · 🟦 kerangka (Tahap 1) · 🟨 sedang dikerjakan · ✅ s
 | Kerangka semua modul | 1 | ✅ |
 | Employee | 2 | ✅ |
 | Organization & BOD | 2 | ✅ |
-| Approval Engine | 3 | 🟦 |
+| Approval Engine | 3 | ✅ |
 | Attendance | 4 | 🟦 |
 | Leave | 5 | 🟦 |
 | Permission | 5 | 🟦 |
@@ -273,6 +273,7 @@ Legenda: ⬜ belum · 🟦 kerangka (Tahap 1) · 🟨 sedang dikerjakan · ✅ s
 - **Dokumen (Tahap 11):** FK `employee_assignments.sk_document_id → documents` ditambahkan via migration baru.
 - **Sistem:** `GET/DELETE /integration-tokens` belum ada di docs/08; `/audit-logs` ditambahkan.
 - **Tahap 2:** import karyawan sinkron (bukan async/job) — cukup untuk ≤ 5.000 baris; pindah ke queue bila lebih besar. Nonaktif karyawan = status + `end_date` (assignment aktif tidak ditutup otomatis — resolver sudah mengabaikan karyawan non-aktif). FR-EMP-07 (karyawan ajukan perubahan data) belum dibuat.
+- **Tahap 3:** kondisi step mendukung `{"any":[…]}`/`{"all":[…]}` (maks 5 tingkat) di samping operator v1. Pembatalan pengajuan APPROVED → CANCEL_PENDING menjalankan ulang flow. Delegasi dievaluasi saat aksi dan tidak berlaku untuk step ROLE. Idempotensi `step` per nomor step (setelah RETURN→RESUBMIT form lama dengan step sama masih diterima). Eskalasi SLA (scheduler) belum dibuat. Notifikasi hanya in-app.
 - Nama tabel mengikuti docs/07 (`documents`, `training_participants`, `payroll_items`), bukan nama di brief.
 
 

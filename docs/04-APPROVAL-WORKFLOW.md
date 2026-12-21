@@ -23,7 +23,7 @@ Batasan sengaja (YAGNI): **hanya sequential steps**. Tidak ada parallel approval
 | `ROLE` | `hr_admin` | Siapa pun dengan role tsb (scope unit opsional) — first come first served |
 | `USER` | user_id | User spesifik |
 
-`condition` contoh: `{"field":"total_amount","op":">","value":50000000}` → step hanya aktif jika kondisi terpenuhi. Operator v1: `> >= < <= == in`.
+`condition` contoh: `{"field":"total_amount","op":">","value":50000000}` → step hanya aktif jika kondisi terpenuhi. Operator v1: `> >= < <= == in`; gabungan `{"any":[...]}` (OR) / `{"all":[...]}` (AND), maks 5 tingkat.
 
 **Approver di-resolve saat step aktif** (bukan saat submit) dan disimpan ke `approval_requests.current_approver_id` untuk query inbox yang cepat.
 

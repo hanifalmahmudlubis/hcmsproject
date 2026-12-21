@@ -71,4 +71,11 @@ class ApprovalRequest extends Model
     {
         return $this->hasMany(ApprovalAction::class)->orderBy('id');
     }
+
+    /** Nama step aktif (butuh relasi flow.steps ter-load). */
+    public function currentStepName(): ?string
+    {
+        return $this->current_step_sequence === null ? null
+            : $this->flow->steps->firstWhere('sequence', $this->current_step_sequence)?->name;
+    }
 }
