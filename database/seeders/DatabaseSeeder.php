@@ -10,9 +10,13 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        $this->call([
+        // Seeder master per modul ditambahkan bertahap (docs/17). class_exists agar urutan tahap tidak saling menunggu.
+        $this->call(array_values(array_filter([
             RolePermissionSeeder::class,
+            LeaveTypeSeeder::class,
+            PayrollComponentSeeder::class,
+            ApprovalFlowSeeder::class,
             DemoUserSeeder::class,
-        ]);
+        ], 'class_exists')));
     }
 }
