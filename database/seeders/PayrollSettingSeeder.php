@@ -57,6 +57,8 @@ class PayrollSettingSeeder extends Seeder
                 'default_category' => 'BAIK',
                 'absence_cut_percent_per_alpha' => '5',
             ]],
+            // Ambang skor kinerja → kategori (PerformanceService::thresholds). TODO(verify): kebijakan perusahaan — angka CONTOH.
+            ['performance', self::FROM, ['thresholds' => ['ISTIMEWA' => '90', 'BAIK' => '75', 'CUKUP' => '60']]],
             // TODO(verify): pembagi 173 & aturan 75% upah (PP 35/2021) — 75% belum diterapkan.
             ['overtime', self::FROM, ['hourly_divisor' => 173, 'rounding_minutes' => 30]],
             // TODO(verify): biaya jabatan 5% maks 6 jt/thn; komponen employer yang menambah bruto pajak.

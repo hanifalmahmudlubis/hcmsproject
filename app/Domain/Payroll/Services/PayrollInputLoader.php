@@ -75,7 +75,7 @@ class PayrollInputLoader
             'kpi_category' => PerformanceReview::query()->join('performance_periods as pp', 'pp.id', '=', 'performance_reviews.period_id')
                 ->where('performance_reviews.employee_id', $employee->id)->where('performance_reviews.status', 'FINAL')
                 ->whereNotNull('performance_reviews.category')->whereDate('pp.end_date', '<=', $end)
-                ->orderByDesc('pp.end_date')->value('performance_reviews.category'),
+                ->orderByDesc('pp.end_date')->value('performance_reviews.category')?->value, // model cast → enum
             'alpha_days' => Attendance::query()->where('employee_id', $employee->id)->where('status', 'ALPHA')
                 ->whereBetween('date', [max($cutoff[0], $activeFrom->toDateString()), $cutoff[1]])->count(),
             'children' => $employee->familyMembers()->where('relation', 'CHILD')->orderBy('birth_date')->get()

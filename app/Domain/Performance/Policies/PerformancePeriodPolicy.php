@@ -6,7 +6,7 @@ namespace App\Domain\Performance\Policies;
 
 use App\Models\User;
 
-/** Kerangka Tahap 1: default deny; method yang tidak didefinisikan = ditolak. */
+/** Periode dikelola HR (performance.manage). */
 class PerformancePeriodPolicy
 {
     public function viewAny(User $user): bool
@@ -15,6 +15,11 @@ class PerformancePeriodPolicy
     }
 
     public function create(User $user): bool
+    {
+        return $user->can('performance.manage');
+    }
+
+    public function update(User $user): bool
     {
         return $user->can('performance.manage');
     }
