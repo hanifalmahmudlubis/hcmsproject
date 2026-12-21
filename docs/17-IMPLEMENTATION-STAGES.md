@@ -187,9 +187,9 @@ Halaman stub membaca status ini untuk menampilkan badge. Saat sebuah modul seles
 **Rekomendasi AI:** Sonnet high.
 
 ### Tahap 6 — Lembur (`FR-OT`)
-- [ ] Pengajuan + approval (1–2 level sesuai kondisi)
-- [ ] Jam lembur aktual = irisan rencana ∩ absen
-- [ ] Batas harian/mingguan, kelayakan per level
+- [x] Pengajuan + approval (1–2 level sesuai kondisi)
+- [x] Jam lembur aktual = irisan rencana ∩ absen
+- [x] Batas harian/mingguan, kelayakan per level
 
 **Exit criteria:** E2E #4 sampai tahap "jam lembur aktual tersimpan"; batas lembur diuji.
 **Rekomendasi AI:** Sonnet medium.
@@ -252,7 +252,7 @@ Legenda: ⬜ belum · 🟦 kerangka (Tahap 1) · 🟨 sedang dikerjakan · ✅ s
 | Attendance | 4 | ✅ |
 | Leave | 5 | ✅ |
 | Permission | 5 | ✅ |
-| Overtime | 6 | 🟦 |
+| Overtime | 6 | ✅ |
 | Payroll (hitung) | 7 | 🟦 |
 | Payroll (slip, export) & API | 8 | 🟦 |
 | Business Trip | 9 | 🟦 |
@@ -275,6 +275,7 @@ Legenda: ⬜ belum · 🟦 kerangka (Tahap 1) · 🟨 sedang dikerjakan · ✅ s
 - **Tahap 3:** kondisi step mendukung `{"any":[…]}`/`{"all":[…]}` (maks 5 tingkat) di samping operator v1. Pembatalan pengajuan APPROVED → CANCEL_PENDING menjalankan ulang flow. Delegasi dievaluasi saat aksi dan tidak berlaku untuk step ROLE. Idempotensi `step` per nomor step (setelah RETURN→RESUBMIT form lama dengan step sama masih diterima). Eskalasi SLA (scheduler) belum dibuat. Notifikasi hanya in-app.
 - **Tahap 4:** foto absensi di disk private (`HCMS_ATT_PHOTO_DISK`, default `local`; produksi → S3 Supabase setelah adapter dipasang), diakses lewat route ber-otorisasi (bukan signed URL seperti rules/security.md). Export rekap = CSV (bukan .xlsx). Master lokasi/jadwal/libur memakai id integer (belum ada `public_id`). `Idempotency-Key` belum diterapkan. Koreksi RETURNED tetap dianggap pending (pengajuan baru tanggal sama ditolak → batalkan dulu). Pembatalan koreksi APPROVED tidak memulihkan jam lama.
 - **Tahap 5:** status entitas (`leave_requests`, `permission_requests`, `attendance_corrections`, …) dicerminkan otomatis oleh `ApprovalService` (hook `on*` dipanggil sebelum mirror). Hak cuti tahunan penuh begitu masa kerja ≥ `hcms.leave.annual_eligibility_months` (tanpa pro-rata); carry-over default 0 hari, kedaluwarsa 30 Jun (`TODO(verify)` kebijakan perusahaan); rollover via `leave:rollover {tahun}` (terjadwal 1 Jan). Cuti lintas tahun ditolak (ajukan per tahun). Overlap dengan dinas berstatus aktif ditolak. Izin yang disetujui mengubah TELAT/PULANG_CEPAT jadi HADIR untuk seluruh hari (tanpa mencocokkan jam izin). HR memantau izin lewat `leave.view`. FR-PRM-04 (potong tunjangan izin pribadi) ditunda ke Payroll (Tahap 7/8). Notifikasi hanya in-app (email FR-LV-09 belum).
+- **Tahap 6:** jabatan `overtime_eligible = false` ditolak saat mengajukan lembur (403 `OVERTIME_NOT_ELIGIBLE`), bukan sekadar tidak dibayar. Batas 4 jam/hari & 18 jam/minggu (minggu ISO Sen–Min) dihitung dari **rencana** pengajuan aktif dan selalu **blok** (tidak ada mode peringatan); berlaku juga di hari libur — `TODO(verify)` PP 35/2021. `actual_minutes` = irisan rencana disetujui ∩ check-in..check-out, disimpan mentah (pembulatan 30 menit di payroll, Tahap 7); dihitung ulang setiap status harian dihitung ulang dan saat approval final; dikosongkan bila lembur dibatalkan.
 - Nama tabel mengikuti docs/07 (`documents`, `training_participants`, `payroll_items`), bukan nama di brief.
 
 

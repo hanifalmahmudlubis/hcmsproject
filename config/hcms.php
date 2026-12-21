@@ -46,6 +46,12 @@ return [
         'carry_over_expires' => env('HCMS_LEAVE_CARRY_OVER_EXPIRES', '06-30'),
     ],
 
+    'overtime' => [
+        // FR-OT-04: batas lembur (PP 35/2021: 4 jam/hari, 18 jam/minggu). TODO(verify) dengan HR legal.
+        'max_daily_minutes' => (int) env('HCMS_OT_MAX_DAILY_MIN', 240),
+        'max_weekly_minutes' => (int) env('HCMS_OT_MAX_WEEKLY_MIN', 1080),
+    ],
+
     'payroll' => [
         // Cut-off data absen/lembur: tanggal mulai (bulan lalu) s/d tanggal akhir (bulan ini).
         'cutoff_start_day' => 21,
@@ -63,7 +69,7 @@ return [
         'attendance' => ['label' => 'Absensi', 'status' => 'done', 'stage' => 4],
         'leave' => ['label' => 'Cuti', 'status' => 'done', 'stage' => 5],
         'permission' => ['label' => 'Izin', 'status' => 'done', 'stage' => 5],
-        'overtime' => ['label' => 'Lembur', 'status' => 'skeleton', 'stage' => 6],
+        'overtime' => ['label' => 'Lembur', 'status' => 'done', 'stage' => 6],
         'payroll' => ['label' => 'Payroll', 'status' => 'skeleton', 'stage' => 7],
         'business_trip' => ['label' => 'Perjalanan Dinas', 'status' => 'skeleton', 'stage' => 9],
         'performance' => ['label' => 'Kinerja', 'status' => 'skeleton', 'stage' => 10],

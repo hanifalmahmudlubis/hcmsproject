@@ -1,10 +1,12 @@
 <?php
 
-use App\Http\Controllers\NotImplementedController;
+use App\Http\Controllers\Api\V1\OvertimeRequestController;
 use Illuminate\Support\Facades\Route;
 
-// Overtime — docs/08 §3 (Tahap 1: stub 501). Scope lewat Policy di Tahap 6.
-Route::get('/overtime-requests', NotImplementedController::class)->defaults('feature', 'overtime')->name('overtime-requests.index');
-Route::post('/overtime-requests', NotImplementedController::class)->defaults('feature', 'overtime')->name('overtime-requests.store');
-Route::get('/overtime-requests/{overtimeRequest}', NotImplementedController::class)->defaults('feature', 'overtime')->name('overtime-requests.show');
-Route::post('/overtime-requests/{overtimeRequest}/cancel', NotImplementedController::class)->defaults('feature', 'overtime')->name('overtime-requests.cancel');
+// Overtime — docs/08 §3. Milik sendiri tanpa permission; ?scope=team lewat Employee::visibleTo; detail lewat Policy (404 di luar scope).
+Route::controller(OvertimeRequestController::class)->group(function () {
+    Route::get('/overtime-requests', 'index')->name('overtime-requests.index');
+    Route::post('/overtime-requests', 'store')->name('overtime-requests.store');
+    Route::get('/overtime-requests/{overtimeRequest}', 'show')->whereUuid('overtimeRequest')->name('overtime-requests.show');
+    Route::post('/overtime-requests/{overtimeRequest}/cancel', 'cancel')->whereUuid('overtimeRequest')->name('overtime-requests.cancel');
+});

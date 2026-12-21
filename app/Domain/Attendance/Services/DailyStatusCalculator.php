@@ -9,6 +9,7 @@ use App\Domain\Attendance\Models\Attendance;
 use App\Domain\BusinessTrip\Models\BusinessTrip;
 use App\Domain\Employee\Models\Employee;
 use App\Domain\Leave\Models\LeaveRequest;
+use App\Domain\Overtime\Services\OvertimeActuals;
 use App\Domain\Permission\Models\PermissionRequest;
 use Carbon\CarbonImmutable;
 
@@ -35,6 +36,7 @@ class DailyStatusCalculator
 
         $attendance ??= new Attendance(['employee_id' => $employee->id, 'date' => $date]);
         $attendance->fill(['status' => $status, 'late_minutes' => $late, 'early_leave_minutes' => $early])->save();
+        app(OvertimeActuals::class)->sync($employee->id, $date, $attendance);
 
         return $attendance;
     }
