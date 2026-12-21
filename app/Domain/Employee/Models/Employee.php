@@ -14,6 +14,7 @@ use App\Models\Concerns\HasPublicId;
 use App\Models\User;
 use Database\Factories\Employee\EmployeeFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -100,5 +101,38 @@ class Employee extends Model
     public function supervisorOverride(): BelongsTo
     {
         return $this->belongsTo(self::class, 'supervisor_override_id');
+    }
+
+    /**
+     * Scope data baris (docs/09 §3): HR melihat semua; selain itu diri sendiri + seluruh
+     * pemegang jabatan di bawah jabatan yang dipegang user (rekursif, termasuk Plt/Pjs).
+     * Dipakai di semua query list dan di EmployeePolicy::view.
+     *
+     * @param  Builder<self>  $query
+     */
+    public function scopeVisibleTo(Builder $query, User $user): void
+    {
+        if ($user->hasRole('hr_admin')) {
+            return; // shortcut: hr_scope_unit_id (HR per site) belum ada, tambah saat dibutuhkan multi-site.
+        }
+
+        $today = now(config('hcms.display_timezone'))->toDateString();
+        $active = fn (string $alias) => "{$alias}.effective_from <= ? AND ({$alias}.effective_to IS NULL OR {$alias}.effective_to >= ?)";
+
+        $query->where(fn (Builder $q) => $q
+            ->where('employees.user_id', $user->id)
+            ->orWhereIn('employees.id', fn ($sub) => $sub->fromRaw(
+                "(WITH RECURSIVE subtree AS (
+                    SELECT p.id FROM positions p
+                    WHERE p.parent_position_id IN (
+                        SELECT ea.position_id FROM employee_assignments ea
+                        JOIN employees me ON me.id = ea.employee_id
+                        WHERE me.user_id = ? AND {$active('ea')})
+                    UNION
+                    SELECT c.id FROM positions c JOIN subtree s ON c.parent_position_id = s.id
+                ) SELECT ea2.employee_id FROM employee_assignments ea2
+                  WHERE ea2.position_id IN (SELECT id FROM subtree) AND {$active('ea2')}) AS visible",
+                [$user->id, $today, $today, $today, $today]
+            )->select('visible.employee_id')));
     }
 }

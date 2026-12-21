@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
             PayrollComponentSeeder::class,
             ApprovalFlowSeeder::class,
             DemoUserSeeder::class,
+            DemoOrganizationSeeder::class,
         ], 'class_exists')));
     }
 }
