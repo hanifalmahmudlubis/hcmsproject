@@ -30,7 +30,8 @@ class EmployeePolicy
 
     public function update(User $user, Employee $employee): bool
     {
-        return $user->can('employee.update') && $this->view($user, $employee);
+        // Pemisahan tugas: HR tidak mengubah data (gaji, rekening) miliknya sendiri.
+        return $user->can('employee.update') && $employee->user_id !== $user->id && $this->view($user, $employee);
     }
 
     /** Data keluarga (FR-EMP-05): HR pengelola, atau karyawan melihat keluarganya sendiri. */

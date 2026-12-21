@@ -39,8 +39,10 @@ it('refuses to remove the last active super admin, including oneself', function 
 
     expect($this->admin->fresh()->hasRole('super_admin'))->toBeTrue();
 
+    // Ubah role diri sendiri selalu ditolak; super_admin lain boleh mencabutnya.
     $other = userWithRole('super_admin');
-    $this->put(route('settings.users.roles.update', $this->admin), ['roles' => []])->assertSessionHasNoErrors();
+    $this->put(route('settings.users.roles.update', $this->admin), ['roles' => []])->assertSessionHasErrors('roles');
+    $this->actingAs($other)->put(route('settings.users.roles.update', $this->admin), ['roles' => []])->assertSessionHasNoErrors();
     expect($this->admin->fresh()->hasRole('super_admin'))->toBeFalse()->and($other->fresh()->hasRole('super_admin'))->toBeTrue();
 });
 

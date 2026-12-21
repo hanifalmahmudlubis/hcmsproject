@@ -13,11 +13,17 @@ class PayrollItemPolicy
 {
     public function view(User $user, PayrollItem $item): bool
     {
-        if ($user->can('payroll.view')) {
+        // Slip BOD hanya untuk approver payroll (docs/09 §3).
+        if ($user->can('payroll.view') && (! self::isBod($item) || $user->can('payroll.lock'))) {
             return true;
         }
 
         return $item->employee->user_id === $user->id
             && $item->run->status === PayrollRunStatus::PUBLISHED;
+    }
+
+    public static function isBod(PayrollItem $item): bool
+    {
+        return ($item->calculation_snapshot['input']['position']['bod_level'] ?? null) !== null;
     }
 }

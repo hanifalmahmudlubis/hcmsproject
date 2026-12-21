@@ -7,6 +7,7 @@ namespace App\Domain\System\Actions;
 use App\Models\User;
 use App\Support\Exceptions\DomainError;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * Ubah role & status aktif user (Pengaturan > User & Role). Menjaga minimal satu super_admin aktif.
@@ -16,6 +17,13 @@ class UpdateUserAccess
     /** @param  list<string>  $roles */
     public function syncRoles(User $user, array $roles, User $actor): User
     {
+        if ($user->is($actor)) {
+            throw new DomainError('USER_SELF_ROLE_CHANGE', __('Anda tidak dapat mengubah role akun sendiri.'), 422);
+        }
+        if (in_array('payroll_officer', $roles, true) && in_array('payroll_approver', $roles, true)) {
+            throw new DomainError('USER_ROLE_CONFLICT', __('Petugas payroll dan approver payroll harus orang berbeda.'), 422);
+        }
+
         return DB::transaction(function () use ($user, $roles, $actor) {
             $before = $user->getRoleNames()->sort()->values()->all();
             $user->syncRoles(array_values(array_unique(['employee', ...$roles])));
@@ -38,7 +46,8 @@ class UpdateUserAccess
         }
 
         return DB::transaction(function () use ($user, $active, $actor) {
-            $user->forceFill(['is_active' => $active])->save();
+            // remember_token diganti agar cookie "ingat saya" lama tidak bisa memulihkan sesi.
+            $user->forceFill(['is_active' => $active] + ($active ? [] : ['remember_token' => Str::random(60)]))->save();
             $this->ensureAdminLeft();
 
             if (! $active) {

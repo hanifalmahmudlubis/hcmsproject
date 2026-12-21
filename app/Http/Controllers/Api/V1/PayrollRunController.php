@@ -55,7 +55,7 @@ class PayrollRunController extends Controller
         Gate::authorize('view', $run);
         $request->validate(['include' => ['nullable', 'in:lines'], 'anomalies' => ['nullable', 'boolean']]);
 
-        return PayrollItemResource::collection($list->handle($run, $request->query('include') === 'lines', $request->boolean('anomalies')));
+        return PayrollItemResource::collection($list->handle($run, $request->query('include') === 'lines', $request->boolean('anomalies'), hideBod: ! $request->user()->can('payroll.lock')));
     }
 
     public function review(Request $request, PayrollRun $run, PayrollRunService $service): PayrollRunResource

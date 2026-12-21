@@ -72,7 +72,7 @@ class PayrollRunController extends Controller
         return view('payroll.runs.show', [
             'run' => $run->load('period', 'lockedBy:id,name'),
             'totals' => $summary->handle($run),
-            'items' => $list->handle($run, anomaliesOnly: $request->boolean('anomalies')),
+            'items' => $list->handle($run, anomaliesOnly: $request->boolean('anomalies'), hideBod: ! $request->user()->can('payroll.lock')),
         ]);
     }
 

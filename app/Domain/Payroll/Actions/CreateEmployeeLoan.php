@@ -8,6 +8,7 @@ use App\Domain\Employee\Models\Employee;
 use App\Domain\Payroll\Models\EmployeeLoan;
 use App\Domain\Payroll\Models\PayrollPeriod;
 use App\Models\User;
+use App\Support\Exceptions\DomainError;
 
 /** Pinjaman karyawan; cicilan dipotong saat run dihitung, sisa berkurang saat run dikunci. */
 class CreateEmployeeLoan
@@ -16,7 +17,7 @@ class CreateEmployeeLoan
     public function handle(array $data, User $actor): EmployeeLoan
     {
         $loan = EmployeeLoan::query()->create([
-            'employee_id' => Employee::query()->where('public_id', $data['employee_id'])->value('id'),
+            'employee_id' => $this->targetEmployeeId($data['employee_id'], $actor),
             'principal' => $data['principal'],
             'installment' => $data['installment'],
             'remaining' => $data['principal'],
@@ -26,5 +27,15 @@ class CreateEmployeeLoan
             ->withProperties(['principal' => $loan->principal, 'installment' => $loan->installment])->log('payroll.loan_created');
 
         return $loan;
+    }
+
+    private function targetEmployeeId(string $publicId, User $actor): int
+    {
+        $employee = Employee::query()->where('public_id', $publicId)->firstOrFail(['id', 'user_id']);
+        if ($employee->user_id === $actor->id) {
+            throw new DomainError('PAYROLL_SELF_ENTRY', __('Anda tidak dapat membuat entri payroll untuk diri sendiri.'), 403);
+        }
+
+        return $employee->id;
     }
 }
