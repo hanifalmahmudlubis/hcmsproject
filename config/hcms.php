@@ -52,6 +52,11 @@ return [
         'max_weekly_minutes' => (int) env('HCMS_OT_MAX_WEEKLY_MIN', 1080),
     ],
 
+    'approval' => [
+        // FR-APV-06: SLA default per step bila approval_flow_steps.sla_hours kosong. 16 jam = 2 hari kerja × 8 jam. TODO(verify) dengan HR.
+        'default_sla_hours' => (int) env('HCMS_APPROVAL_SLA_HOURS', 16),
+    ],
+
     'recruitment' => [
         // FR-REC-05: anonimisasi kandidat setelah semua lamarannya selesai/ditutup sekian hari. TODO(verify) UU PDP / legal.
         'retention_days' => (int) env('HCMS_REC_RETENTION_DAYS', 365),
@@ -91,6 +96,12 @@ return [
     'system' => [
         // Masa berlaku default token integrasi (hari, 1–365). docs/09 §4: "integration sesuai setting".
         'integration_token_days' => (int) env('HCMS_INTEGRATION_TOKEN_DAYS', 90),
+    ],
+
+    'security' => [
+        // docs/09 §4: role yang wajib 2FA. enforce=false hanya untuk suite test lama (actingAs).
+        'two_factor_roles' => ['super_admin', 'hr_admin', 'payroll_officer', 'payroll_approver'],
+        'enforce_two_factor' => (bool) env('HCMS_ENFORCE_TWO_FACTOR', true),
     ],
 
     /*

@@ -112,8 +112,8 @@ class Employee extends Model
      */
     public function scopeVisibleTo(Builder $query, User $user): void
     {
-        if ($user->hasRole('hr_admin')) {
-            return; // shortcut: hr_scope_unit_id (HR per site) belum ada, tambah saat dibutuhkan multi-site.
+        if ($user->hasRole('hr_admin') || $user->hasRole('integration')) {
+            return; // integration: baca org-wide, dibatasi ability token. shortcut: hr_scope_unit_id (HR per site) belum ada, tambah saat dibutuhkan multi-site.
         }
 
         $today = now(config('hcms.display_timezone'))->toDateString();

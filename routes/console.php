@@ -1,5 +1,6 @@
 <?php
 
+use App\Domain\Approval\Actions\EscalateApprovals;
 use App\Domain\Attendance\Services\DailyStatusCalculator;
 use App\Domain\Document\Actions\RemindExpiringDocuments;
 use App\Domain\Employee\Models\Employee;
@@ -84,3 +85,9 @@ Artisan::command('certifications:remind-expiring', function () {
 })->purpose('Kirim pengingat sertifikasi yang segera kedaluwarsa (H-60/H-30)');
 
 Schedule::command('certifications:remind-expiring')->dailyAt('07:00')->timezone(config('hcms.display_timezone'))->withoutOverlapping();
+
+// FR-APV-06: eskalasi approval — reminder setelah SLA, pindah ke atasan setelah 2× SLA (idempotent per step).
+Artisan::command('approvals:escalate', fn (EscalateApprovals $escalate) => $this->info('Approval diproses: '.json_encode($escalate->handle())))
+    ->purpose('Kirim reminder / eskalasi approval yang melewati SLA');
+
+Schedule::command('approvals:escalate')->hourly()->withoutOverlapping();

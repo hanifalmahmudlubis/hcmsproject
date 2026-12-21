@@ -3,6 +3,7 @@
 use App\Http\Controllers\Web\AuditLogController;
 use App\Http\Controllers\Web\CompanySettingsController;
 use App\Http\Controllers\Web\IntegrationTokenController;
+use App\Http\Controllers\Web\TwoFactorController;
 use App\Http\Controllers\Web\UserAccessController;
 use Illuminate\Support\Facades\Route;
 
@@ -17,6 +18,8 @@ Route::middleware('can:system.configure')->group(function () {
         Route::put('/settings/users/{user}/roles', 'updateRoles')->whereUuid('user')->name('settings.users.roles.update');
         Route::patch('/settings/users/{user}/status', 'updateStatus')->whereUuid('user')->name('settings.users.status.update');
     });
+
+    Route::post('/settings/users/{user}/two-factor/reset', [TwoFactorController::class, 'reset'])->whereUuid('user')->name('settings.users.two-factor.reset');
 
     Route::controller(IntegrationTokenController::class)->group(function () {
         Route::get('/settings/api-tokens', 'index')->name('settings.api-tokens.index');

@@ -45,8 +45,13 @@ class AppServiceProvider extends ServiceProvider
             : Password::min(10)->letters()->numbers());
 
         // docs/08 §4
-        RateLimiter::for('login', fn (Request $request) => Limit::perMinute(5)
-            ->by(Str::lower((string) $request->input('email')).'|'.$request->ip()));
+        // docs/09 §4: 5/menit per email+IP, plus 20/jam per email saja (serangan terdistribusi).
+        RateLimiter::for('login', fn (Request $request) => [
+            Limit::perMinute(5)->by(Str::lower((string) $request->input('email')).'|'.$request->ip()),
+            Limit::perHour(20)->by('email:'.Str::lower((string) $request->input('email'))),
+        ]);
+        RateLimiter::for('two-factor', fn (Request $request) => Limit::perMinute(5)
+            ->by(($request->session()->get('two_factor.login.id') ?? '').'|'.$request->ip()));
         RateLimiter::for('api', fn (Request $request) => Limit::perMinute(120)
             ->by($request->user()?->getAuthIdentifier() ?? $request->ip()));
         RateLimiter::for('public-apply', fn (Request $request) => Limit::perHour(5)->by($request->ip()));

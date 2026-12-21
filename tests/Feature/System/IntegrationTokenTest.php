@@ -20,7 +20,7 @@ it('creates an integration token once (201) for a dedicated service account', fu
     expect($token)->not->toBeNull()
         ->and($token->tokenable->is($admin))->toBeFalse()
         ->and($token->tokenable->hasRole('integration'))->toBeTrue()
-        ->and($token->tokenable->getAllPermissions())->toBeEmpty()
+        ->and($token->tokenable->getAllPermissions()->pluck('name')->sort()->values()->all())->toBe(['attendance.view', 'employee.view', 'payroll.view'])
         ->and($token->expires_at->isSameDay(now()->addDays(30)))->toBeTrue()
         ->and($res->json('data.id'))->toBe($token->tokenable->public_id);
 

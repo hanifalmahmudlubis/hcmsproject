@@ -123,3 +123,9 @@ interface Approvable
 | BUSINESS_TRIP | Atasan langsung → BOD-2 jika > 10 jt → BOD-1 jika > 50 jt → BOD jika luar negeri → Keuangan (role) |
 | TRAINING | Atasan langsung → HR (Training) |
 | MPP (permintaan tenaga kerja) | BOD-1 unit → HR → BOD (Direktur SDM) |
+
+### 7.1 Eskalasi SLA (FR-APV-06) — Tahap 13B
+- Command `approvals:escalate` (dijadwalkan tiap jam) memproses step aktif pada flow `escalation_enabled`. SLA = `sla_hours` step, atau `hcms.approval.default_sla_hours` (16 = 2 hari kerja × 8 jam, TODO(verify)).
+- Jam berlalu = jam kalender sejak step aktif dikurangi jam pada hari non-kerja (Sabtu/Minggu/libur via `WorkdayCalendar`).
+- ≥ 1× SLA: notifikasi `reminder` ke approver (sekali per step). ≥ 2× SLA: approver dipindah ke atasan langsung approver saat ini, `approval_actions` ESCALATED (actor null, `on_behalf_of` = approver lama) + notifikasi `escalated` (sekali per step).
+- Tidak dieskalasi bila tidak ada atasan/atasan tanpa akun/atasan = pemohon (dibiarkan + log). Step ROLE hanya mendapat reminder (tidak ada atasan untuk role).

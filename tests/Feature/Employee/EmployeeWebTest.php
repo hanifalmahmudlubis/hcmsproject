@@ -57,6 +57,7 @@ it('creates an employee from the web form', function () {
 });
 
 it('edits and deactivates an employee', function () {
+    userWithRole('super_admin'); // sistem selalu punya super admin aktif (user karyawan ikut dinonaktifkan)
     $this->actingAs($this->hr)->get(route('employees.edit', $this->staf))->assertOk()->assertSee('Staf Bawahan');
     $this->actingAs($this->mgrUser)->get(route('employees.edit', $this->staf))->assertForbidden();
     $this->actingAs($this->mgrUser)->patch(route('employees.update', $this->staf), ['full_name' => 'X'])->assertForbidden();

@@ -174,3 +174,15 @@ Kode: `app/Domain/Payroll/Calculators/*` (murni, satu class per komponen, urutan
 | THP negatif | flag `NEGATIVE_THP`; run tidak bisa di-LOCK |
 | T_DIK & pinjaman | dicatat/dikurangi saat LOCK (bukan saat hitung) |
 | Tanpa NPWP, gross-up, kelompok risiko JKK | belum diterapkan |
+
+## 9. Catatan implementasi THR (Tahap 13C, FR-PAY-10)
+THR = run terpisah `type=THR` (maks. satu per periode; run REGULAR tetap satu per periode). Kalkulator: `ThrAllowance` + `ThrTax` (`PayrollCalculator::THR_ORDER`, tanpa BPJS/BASIC). Semua angka **TODO(verify)** Permenaker 6/2016 & PMK 168/2023.
+
+| Topik | Keputusan sementara |
+|---|---|
+| Tanggal acuan | setting `thr.reference_date` (opsional) atau akhir periode |
+| Masa kerja | bulan penuh (floor) dari `join_date` ke tanggal acuan |
+| Nominal | ≥ 12 bln → 1 × upah tetap (basic + T_JAB penuh); 1–<12 bln → upah tetap × bulan/12 (round half up); < 1 bln → 0 dan item tidak dibuat |
+| PPh 21 | TER(bruto reguler periode + THR) − PPh 21 reguler periode, minimum 0. Reguler diambil dari item run REGULAR periode yang sama (apa pun statusnya); bila belum ada, dihitung saat itu (`regular_source` = `RUN`/`ESTIMATE` di snapshot). Run reguler yang dihitung ulang setelah THR → hitung ulang THR |
+| Desember | run THR tetap selisih TER; PPh tahunan run reguler Desember memasukkan bruto & PPh run THR berstatus LOCKED/PUBLISHED periode yang sama lewat YTD |
+| Export | baris karyawan BOD (`position.bod_level` ≠ null) hanya muncul untuk user ber-`payroll.lock` |

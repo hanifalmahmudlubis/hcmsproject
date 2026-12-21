@@ -59,7 +59,8 @@ final class Rbac
             'finance' => ['business_trip.view', 'business_trip.manage'],
             // Separation of duties: super_admin TIDAK otomatis melihat gaji (docs/09 §3).
             'super_admin' => ['system.configure', 'approval.flow.manage', 'audit.view', 'org.view'],
-            'integration' => [],
+            // Hanya baca; dibatasi lagi oleh ability token (middleware `abilities:`) dan default-deny `token.scope`.
+            'integration' => ['employee.view', 'attendance.view', 'payroll.view'],
         ];
     }
 }

@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\Domain\Employee\Actions;
 
+use App\Domain\Employee\Enums\EmployeeStatus;
 use App\Domain\Employee\Models\Employee;
+use App\Domain\System\Actions\UpdateUserAccess;
 use App\Models\User;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Buat/ubah karyawan (FR-EMP-01..04). Field sensitif disimpan terenkripsi; NIK juga di-hash untuk cek unik.
@@ -19,6 +22,13 @@ class SaveEmployee
      * @param  array<string, mixed>  $data  hasil FormRequest::validated()
      */
     public function handle(array $data, User $actor, ?Employee $employee = null): Employee
+    {
+        // Atomik: bila menonaktifkan user ditolak (mis. super admin terakhir), perubahan karyawan ikut batal.
+        return DB::transaction(fn () => $this->save($data, $actor, $employee));
+    }
+
+    /** @param  array<string, mixed>  $data */
+    private function save(array $data, User $actor, ?Employee $employee): Employee
     {
         $employee ??= new Employee;
         $changedSensitive = [];
@@ -44,6 +54,11 @@ class SaveEmployee
         $employee->save();
         if ($isNew) {
             $employee->refresh(); // muat default DB (status ACTIVE, ptkp_status TK/0)
+        }
+
+        // Karyawan keluar/nonaktif → akun login ikut dinonaktifkan (cabut sesi & token).
+        if ($statusChanged && $employee->status !== EmployeeStatus::ACTIVE && $employee->user?->is_active && ! $employee->user->is($actor)) {
+            app(UpdateUserAccess::class)->setActive($employee->user, false, $actor);
         }
 
         $log = fn (string $event, string $message, array $props = []) => activity()->performedOn($employee)->causedBy($actor)

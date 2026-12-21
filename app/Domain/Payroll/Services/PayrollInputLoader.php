@@ -22,6 +22,7 @@ use App\Domain\Payroll\Models\TaxProgressiveRate;
 use App\Domain\Payroll\Models\TaxTerRate;
 use App\Domain\Performance\Models\PerformanceReview;
 use App\Support\Exceptions\DomainError;
+use Carbon\CarbonImmutable;
 
 /**
  * Menyiapkan input kalkulasi (docs/05 §5 langkah 1) — satu-satunya tempat query untuk payroll.
@@ -38,7 +39,7 @@ class PayrollInputLoader
     public function __construct(private readonly WorkdayCalendar $calendar, private readonly SupervisorResolver $resolver) {}
 
     /** @return array<string, mixed> */
-    public function load(PayrollPeriod $period, Employee $employee, ?int $excludeRunId = null): array
+    public function load(PayrollPeriod $period, Employee $employee, ?int $excludeRunId = null, string $runType = 'REGULAR'): array
     {
         $shared = $this->shared($period);
         $start = $period->start_date;
@@ -56,10 +57,14 @@ class PayrollInputLoader
 
         $ytd = PayrollItem::query()->where('employee_id', $employee->id)
             ->whereHas('run', fn ($q) => $q->whereIn('status', ['LOCKED', 'PUBLISHED'])->when($excludeRunId, fn ($r) => $r->whereKeyNot($excludeRunId))
-                ->whereHas('period', fn ($p) => $p->where('year', $period->year)->where('month', '<', $period->month)))
+                ->where(fn ($w) => $w->whereHas('period', fn ($p) => $p->where('year', $period->year)->where('month', '<', $period->month))
+                    // run THR LOCKED di periode yang sama ikut YTD run reguler (pajak masa terakhir Desember).
+                    ->when($runType === 'REGULAR', fn ($o) => $o->orWhere(fn ($t) => $t->where('type', 'THR')->where('period_id', $period->id)))))
             ->get(['pph21', 'calculation_snapshot']);
 
         return [
+            'run_type' => $runType,
+            'thr' => $runType === 'THR' ? $this->thr($employee, $shared['settings']['thr']['reference_date'] ?? $end->toDateString()) : null,
             'period' => ['id' => $period->id, 'year' => $period->year, 'month' => $period->month,
                 'start' => $start->toDateString(), 'end' => $end->toDateString(), 'cutoff_start' => $cutoff[0], 'cutoff_end' => $cutoff[1]],
             'employee' => ['id' => $employee->id, 'ptkp_status' => $ptkp,
@@ -105,6 +110,17 @@ class PayrollInputLoader
             'tax_tables' => ['ter_category' => $terCategory, 'ter' => $shared['ter'][$terCategory] ?? [],
                 'ptkp' => $shared['ptkp'][$ptkp] ?? 0, 'progressive' => $shared['progressive']],
         ];
+    }
+
+    /** Masa kerja penuh (bulan) pada tanggal acuan THR; 0 bila belum bergabung. @return array{reference_date: string, months: int} */
+    private function thr(Employee $employee, string $reference): array
+    {
+        $ref = CarbonImmutable::parse($reference);
+        $join = $employee->join_date;
+        $months = $join === null || $join->greaterThan($ref) ? 0
+            : ($ref->year - $join->year) * 12 + $ref->month - $join->month - ($ref->day < $join->day ? 1 : 0);
+
+        return ['reference_date' => $ref->toDateString(), 'months' => max(0, $months)];
     }
 
     /** Komponen aktif → id (untuk menulis payroll_item_lines). @return array<string, int> */

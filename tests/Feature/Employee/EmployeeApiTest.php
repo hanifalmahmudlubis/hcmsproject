@@ -147,6 +147,7 @@ it('updates an employee and logs sensitive field changes without values', functi
 });
 
 it('deactivates without deleting and requires end_date', function () {
+    userWithRole('super_admin'); // sistem selalu punya super admin aktif (user karyawan ikut dinonaktifkan)
     Sanctum::actingAs($this->hr);
     $url = "/api/v1/employees/{$this->staf->public_id}";
     $this->patchJson($url, ['status' => 'INACTIVE'])->assertStatus(422)->assertJsonValidationErrors(['end_date'], 'error.details');

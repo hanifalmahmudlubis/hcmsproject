@@ -35,9 +35,13 @@ Implementasi: `EmployeeScope::visibleTo(User $user)` dipakai di semua query list
 
 ## 4. Autentikasi
 - Password: bcrypt/argon2 (default Laravel), min 10 karakter, cek terhadap daftar bocor (`Password::uncompromised()`) .
-- Login rate limit & lockout sementara; log percobaan gagal.
+- Login rate limit & lockout sementara: 5/menit per email+IP dan 20/jam per email (limiter `login`); log percobaan gagal.
 - Session web: `secure`, `httponly`, `samesite=lax`; regenerate setelah login.
-- 2FA (TOTP) wajib untuk role HR, payroll, super_admin — P1.
+- 2FA TOTP (RFC 6238, tanpa dependency; `App\Domain\System\Support\Totp`) wajib untuk role di `hcms.security.two_factor_roles` (super_admin, hr_admin, payroll_officer, payroll_approver); user lain boleh mengaktifkan dari Profil.
+  - Web: login → challenge (kode TOTP atau recovery code sekali pakai, throttle 5/menit); user wajib yang belum enrol dipaksa ke halaman setup (secret + URI otpauth, tanpa QR) oleh middleware `EnsureTwoFactorEnrolled`. Kode tidak bisa dipakai ulang dalam step yang sama (`two_factor_last_step`). Secret & recovery code terenkripsi.
+  - API `POST /auth/login`: kirim `code` atau `recovery_code`; 422 `TWO_FACTOR_REQUIRED` / `TWO_FACTOR_INVALID`; user wajib belum enrol → 403 `TWO_FACTOR_SETUP_REQUIRED` (enrol via web).
+  - Reset 2FA user lain oleh super_admin (tercatat di audit log, tidak untuk diri sendiri). `hcms.security.enforce_two_factor` (env `HCMS_ENFORCE_TWO_FACTOR`) hanya dimatikan di phpunit.xml.
+- Karyawan berstatus INACTIVE/TERMINATED → user terkait otomatis dinonaktifkan (sesi & token dicabut).
 - Token API: expiry (user 30 hari, integration sesuai setting), dapat di-revoke, abilities minimal.
 - Reset password via email bertoken sekali pakai.
 
@@ -80,3 +84,6 @@ Data pribadi **spesifik/sensitif** dalam sistem: data kesehatan (surat sakit), b
 ## 8. Audit log
 Dicatat: login/logout, gagal login, CRUD karyawan, perubahan gaji, mutasi, semua aksi approval, payroll calculate/lock/publish, download slip oleh selain pemilik, perubahan role/permission, perubahan konfigurasi.
 Tidak dicatat dalam plain text: password, token, NIK, rekening (masking: `****1234`).
+
+### Token integrasi (Tahap 13B)
+Token integrasi default-deny: middleware `token.scope` menolak (403 `TOKEN_ABILITY_DENIED`) endpoint tanpa `abilities:` eksplisit. Endpoint baca yang diizinkan: `employees.read` → GET /employees, /employees/{id}; `attendance.read` → GET /attendance/summary; `payroll.read` → GET /payroll/runs/{run}, /items. `leave.read` belum punya endpoint. Role `integration` memegang `employee.view`, `attendance.view`, `payroll.view` (dan melihat seluruh karyawan, dibatasi ability). Tidak ada endpoint tulis. Token user (`['*']`) tidak terpengaruh.

@@ -1,6 +1,9 @@
 <?php
 
+use App\Http\Middleware\CheckTokenAbilities;
 use App\Http\Middleware\EnsureActiveUser;
+use App\Http\Middleware\EnsureTwoFactorEnrolled;
+use App\Http\Middleware\RequireTokenAbility;
 use App\Http\Middleware\SecurityHeaders;
 use App\Support\Exceptions\DomainError;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -12,6 +15,7 @@ use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
+use Laravel\Sanctum\Http\Middleware\CheckForAnyAbility;
 use Spatie\Permission\Middleware\PermissionMiddleware;
 use Spatie\Permission\Middleware\RoleMiddleware;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
@@ -31,10 +35,13 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn () => route('dashboard'));
         $middleware->append(SecurityHeaders::class);
-        $middleware->web(append: [EnsureActiveUser::class]);
+        $middleware->web(append: [EnsureActiveUser::class, EnsureTwoFactorEnrolled::class]);
         $middleware->alias([
             'role' => RoleMiddleware::class,
             'permission' => PermissionMiddleware::class,
+            'abilities' => CheckTokenAbilities::class,
+            'ability' => CheckForAnyAbility::class,
+            'token.scope' => RequireTokenAbility::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

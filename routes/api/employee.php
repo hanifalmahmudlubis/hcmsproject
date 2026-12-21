@@ -6,9 +6,9 @@ use Illuminate\Support\Facades\Route;
 // Employee — docs/08 §3. Detail/keluarga/atasan tanpa middleware `can:` agar karyawan bisa akses datanya
 // sendiri; otorisasi di controller lewat EmployeePolicy + scope visibleTo (404 di luar scope).
 Route::controller(EmployeeController::class)->prefix('employees')->name('employees.')->group(function () {
-    Route::get('/', 'index')->middleware('can:employee.view')->name('index');
+    Route::get('/', 'index')->middleware(['abilities:employees.read', 'can:employee.view'])->name('index');
     Route::post('/', 'store')->middleware('can:employee.create')->name('store');
-    Route::get('/{employee}', 'show')->name('show');
+    Route::get('/{employee}', 'show')->middleware('abilities:employees.read')->name('show');
     Route::patch('/{employee}', 'update')->middleware('can:employee.update')->name('update');
     Route::get('/{employee}/family', 'familyIndex')->name('family.index');
     Route::post('/{employee}/family', 'familyStore')->middleware('can:employee.update')->name('family.store');

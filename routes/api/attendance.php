@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Route;
 Route::post('/attendance/check-in', [AttendanceController::class, 'checkIn'])->name('attendance.check-in');
 Route::post('/attendance/check-out', [AttendanceController::class, 'checkOut'])->name('attendance.check-out');
 Route::get('/attendance/today', [AttendanceController::class, 'today'])->name('attendance.today');
-Route::get('/attendance/summary', [AttendanceController::class, 'summary'])->middleware('can:attendance.view')->name('attendance.summary');
+Route::get('/attendance/summary', [AttendanceController::class, 'summary'])->middleware(['abilities:attendance.read', 'can:attendance.view'])->name('attendance.summary');
 Route::get('/attendance', [AttendanceController::class, 'index'])->name('attendance.index');
 Route::post('/attendance-corrections', [AttendanceCorrectionController::class, 'store'])->name('attendance-corrections.store');
 // Kalender libur dibaca semua karyawan (hitung hari kerja di form cuti); hanya HR yang menulis.

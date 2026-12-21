@@ -64,6 +64,8 @@ Migration destruktif tidak boleh dalam deploy yang sama dengan perubahan kode ya
 - Storage bucket: sinkron berkala ke backup terpisah.
 - **Uji restore** tiap kuartal (backup yang tidak pernah diuji = belum tentu ada).
 - Target: RPO ≤ 24 jam (≤ menit dengan PITR), RTO ≤ 4 jam.
+- Skrip: `scripts/db-backup.sh` (pg_dump custom format → AES-256 + PBKDF2 via `openssl`, hapus > 30 hari) dan `scripts/db-restore.sh` (dekripsi → `pg_restore` ke DB **kosong**). Variabel: `DATABASE_URL`/`TARGET_DATABASE_URL`, `BACKUP_PASSPHRASE` (simpan di secret manager, bukan di repo). Jadwalkan via cron server, mis. `15 2 * * * DATABASE_URL=… BACKUP_PASSPHRASE=… /app/scripts/db-backup.sh /backups`, lalu sinkron folder ke storage lain.
+- **Uji restore 2026-12-21 (lokal, Postgres 16):** backup DB demo ter-seed (277 KB terenkripsi) → restore ke DB baru → jumlah tabel 70=70, karyawan 54=54, user 10=10, payroll_settings 8=8. Langkah uji: buat DB kosong, jalankan restore, bandingkan `count(*)` tabel kunci, `php artisan migrate:status` harus "Ran" semua. Ulangi di staging terhadap backup Supabase nyata sebelum go-live.
 
 ## 6. Monitoring & observability
 - Error tracking: Sentry (atau Flare). Scrub data sensitif.

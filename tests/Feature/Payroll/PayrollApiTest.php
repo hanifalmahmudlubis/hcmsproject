@@ -105,7 +105,7 @@ it('manages components: create, update, code rules, no calculator_class from inp
         ->assertJsonValidationErrors(['code'], 'error.details');
     $this->putJson('/api/v1/payroll/components/T_TRANSPORT', ['code' => 'T_TRANSPORT', 'name' => 'Transport', 'kind' => 'EARNING', 'is_active' => false])
         ->assertOk()->assertJsonPath('data.name', 'Transport')->assertJsonPath('data.is_active', false)->assertJsonPath('data.is_taxable', true);
-    $this->getJson('/api/v1/payroll/components')->assertOk()->assertJsonCount(19, 'data');
+    $this->getJson('/api/v1/payroll/components')->assertOk()->assertJsonCount(PayrollComponent::count(), 'data');
 
     Sanctum::actingAs($this->approver);
     $this->getJson('/api/v1/payroll/components')->assertForbidden();

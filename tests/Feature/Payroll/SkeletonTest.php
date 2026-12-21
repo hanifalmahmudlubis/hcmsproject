@@ -37,7 +37,7 @@ it('seeds payroll components idempotently without rates', function () {
     (new PayrollComponentSeeder)->run();
     (new PayrollComponentSeeder)->run();
 
-    expect(PayrollComponent::count())->toBe(18)
+    expect(PayrollComponent::count())->toBe(19)
         ->and(PayrollComponent::where('code', 'T_DIK')->exists())->toBeTrue();
 });
 

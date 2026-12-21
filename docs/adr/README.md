@@ -12,3 +12,5 @@ ADR tidak diedit setelah Accepted; buat ADR baru yang men-supersede.
 | 0005 | Face recognition ditunda ke fase 2 | Accepted |
 | 0006 | Approval engine generik sequential | Accepted |
 | 0007 | Uang sebagai integer rupiah, aturan payroll sebagai data ber-effective date | Accepted |
+| 0008 | Evaluasi face recognition: tetap ditunda | Proposed |
+| 0009 | Keputusan white-label rilis pertama | Proposed |

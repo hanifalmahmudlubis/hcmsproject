@@ -38,5 +38,16 @@
                 @if ($user->is_active)<p class="mt-2 text-sm text-gray-600">{{ __('Menonaktifkan mencabut semua sesi web dan token API user ini.') }}</p>@endif
             </form>
         </x-ui.card>
+
+        @if ($user->two_factor_confirmed_at && ! $user->is(auth()->user()))
+            <x-ui.card :title="__('Verifikasi 2 Langkah')">
+                <p class="text-sm text-gray-600">{{ __('Reset bila user kehilangan perangkat autentikator. User wajib enrol ulang saat login berikutnya.') }}</p>
+                <form method="POST" action="{{ route('settings.users.two-factor.reset', $user) }}" class="mt-4" onsubmit="return confirm('{{ __('Reset 2FA user ini?') }}')">
+                    @csrf
+                    <x-ui.button variant="danger">{{ __('Reset 2FA') }}</x-ui.button>
+                    @error('two_factor')<p class="mt-1 text-sm text-danger-600">{{ $message }}</p>@enderror
+                </form>
+            </x-ui.card>
+        @endif
     </div>
 </x-layouts.app>

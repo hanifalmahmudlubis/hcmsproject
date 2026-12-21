@@ -32,12 +32,12 @@ class ExportPayrollRun
         $delimiter = $format === 'bank_csv' ? ',' : ';';
         $name = sprintf('payroll-%d-%02d-%s-%s.csv', $run->period->year, $run->period->month, strtolower($run->type->value), $format);
 
-        return response()->streamDownload(function () use ($run, $format, $delimiter) {
+        return response()->streamDownload(function () use ($run, $format, $delimiter, $actor) {
             $out = fopen('php://output', 'w');
             if ($format !== 'bank_csv') {
                 fwrite($out, "\xEF\xBB\xBF"); // BOM agar Excel membaca UTF-8
             }
-            foreach ($this->rows($run, $format) as $row) {
+            foreach ($this->rows($run, $format, $actor) as $row) {
                 fputcsv($out, array_map($this->cell(...), $row), $delimiter, '"', '');
             }
             fclose($out);
@@ -45,7 +45,7 @@ class ExportPayrollRun
     }
 
     /** @return iterable<list<string|int|null>> */
-    private function rows(PayrollRun $run, string $format): iterable
+    private function rows(PayrollRun $run, string $format, User $actor): iterable
     {
         yield match ($format) {
             'xlsx' => [__('No. karyawan'), __('Nama'), __('Bruto'), __('Total potongan'), __('PPh 21'), __('THP')],
@@ -54,7 +54,9 @@ class ExportPayrollRun
             'pph21' => [__('No. karyawan'), __('Nama'), __('Bruto pajak'), __('Metode'), __('Kategori TER'), __('Tarif TER (%)'), __('PPh 21')],
         };
 
-        $items = $run->items()->with(['employee', 'lines.component:id,code']);
+        $items = $run->items()->with(['employee', 'lines.component:id,code'])
+            // Baris BOD hanya untuk approver payroll (docs/09 §3), selaras PayrollItemPolicy::isBod.
+            ->when(! $actor->can('payroll.lock'), fn ($q) => $q->whereRaw("calculation_snapshot->'input'->'position'->>'bod_level' is null"));
         foreach ($items->lazyById(500) as $item) {
             /** @var PayrollItem $item */
             $emp = $item->employee;

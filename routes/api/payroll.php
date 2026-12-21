@@ -18,9 +18,9 @@ Route::middleware('can:payroll.manage')->controller(PayrollPeriodController::cla
 
 Route::controller(PayrollRunController::class)->group(function () {
     Route::post('/payroll/runs', 'store')->middleware('can:payroll.manage')->name('payroll.runs.store');
-    Route::get('/payroll/runs/{run}', 'show')->middleware('can:payroll.view')->whereUuid('run')->name('payroll.runs.show');
+    Route::get('/payroll/runs/{run}', 'show')->middleware(['abilities:payroll.read', 'can:payroll.view'])->whereUuid('run')->name('payroll.runs.show');
     Route::post('/payroll/runs/{run}/calculate', 'calculate')->middleware('can:payroll.manage')->whereUuid('run')->name('payroll.runs.calculate');
-    Route::get('/payroll/runs/{run}/items', 'items')->middleware('can:payroll.view')->whereUuid('run')->name('payroll.runs.items');
+    Route::get('/payroll/runs/{run}/items', 'items')->middleware(['abilities:payroll.read', 'can:payroll.view'])->whereUuid('run')->name('payroll.runs.items');
     Route::post('/payroll/runs/{run}/review', 'review')->middleware('can:payroll.manage')->whereUuid('run')->name('payroll.runs.review');
     // payroll.manage ATAU payroll.lock → dicek Policy reopen di controller.
     Route::post('/payroll/runs/{run}/reopen', 'reopen')->whereUuid('run')->name('payroll.runs.reopen');

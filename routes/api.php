@@ -16,7 +16,7 @@ Route::name('api.v1.')->group(function () {
             ->withoutMiddleware('throttle:api')->middleware('throttle:public-apply')->name('apply');
     });
 
-    Route::middleware(['auth:sanctum', 'throttle:api'])->group(function () {
+    Route::middleware(['auth:sanctum', 'token.scope', 'throttle:api'])->group(function () {
         Route::post('/auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
         Route::get('/me', [AuthController::class, 'me'])->name('me');
 

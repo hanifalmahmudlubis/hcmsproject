@@ -22,11 +22,14 @@ final class PayrollCalculator
         LoanInstallment::class,                                                            // 7. potongan lain
     ];
 
+    /** Run THR: hanya komponen THR + selisih PPh 21 (tanpa BPJS). */
+    public const THR_ORDER = [ThrAllowance::class, ThrTax::class];
+
     /** @param array<string, mixed> $input */
     public function calculate(array $input): PayrollCalculation
     {
         $calc = new PayrollCalculation($input);
-        foreach (self::ORDER as $class) {
+        foreach (($input['run_type'] ?? 'REGULAR') === 'THR' ? self::THR_ORDER : self::ORDER as $class) {
             (new $class)($calc);
         }
 

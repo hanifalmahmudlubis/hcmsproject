@@ -46,6 +46,7 @@ class PayrollComponentSeeder extends Seeder
             ['JP_C', 'JP (perusahaan)', $employer, false],
             ['JKK_C', 'JKK (perusahaan)', $employer, false],
             ['JKM_C', 'JKM (perusahaan)', $employer, false],
+            ['THR', 'Tunjangan Hari Raya', $earning, true], // hanya run THR (docs/05 §4.10)
         ];
 
         $calculators = [
@@ -53,7 +54,7 @@ class PayrollComponentSeeder extends Seeder
             'T_KIN' => Calculators\PerformanceAllowance::class, 'T_ANAK' => Calculators\ChildAllowance::class,
             'T_DIK' => Calculators\EducationAllowance::class, 'OT' => Calculators\OvertimePay::class,
             'ABSENCE' => Calculators\AbsenceDeduction::class, 'ADJ' => Calculators\Adjustments::class,
-            'PPH21' => Calculators\IncomeTax::class, 'LOAN' => Calculators\LoanInstallment::class,
+            'THR' => Calculators\ThrAllowance::class, 'PPH21' => Calculators\IncomeTax::class, 'LOAN' => Calculators\LoanInstallment::class,
         ];
 
         foreach ($components as $i => [$code, $name, $kind, $taxable]) {

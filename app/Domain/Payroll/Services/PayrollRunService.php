@@ -50,8 +50,8 @@ class PayrollRunService
     {
         return DB::transaction(function () use ($period, $type, $actor) {
             PayrollPeriod::query()->whereKey($period->id)->lockForUpdate()->first();
-            if ($type === PayrollRunType::REGULAR && $period->runs()->where('type', $type)->exists()) {
-                throw DomainError::conflict('PAYROLL_RUN_EXISTS', __('Run reguler untuk periode ini sudah ada.'));
+            if (in_array($type, [PayrollRunType::REGULAR, PayrollRunType::THR], true) && $period->runs()->where('type', $type)->exists()) {
+                throw DomainError::conflict('PAYROLL_RUN_EXISTS', $type === PayrollRunType::THR ? __('Run THR untuk periode ini sudah ada.') : __('Run reguler untuk periode ini sudah ada.'));
             }
             $run = PayrollRun::query()->create(['period_id' => $period->id, 'type' => $type, 'status' => S::DRAFT]);
             $this->audit($run, $actor, 'payroll.run_created');
@@ -77,8 +77,14 @@ class PayrollRunService
                 ->chunkById(200, function ($employees) use ($run, $period, $ids) {
                     $lines = [];
                     foreach ($employees as $employee) {
-                        $input = $this->loader->load($period, $employee, $run->id);
+                        $input = $this->loader->load($period, $employee, $run->id, $run->type->value);
+                        if ($run->type === PayrollRunType::THR) {
+                            $input['thr']['regular'] = $this->regularTax($period, $employee);
+                        }
                         $calc = $this->calculator->calculate($input);
+                        if ($run->type === PayrollRunType::THR && $calc->amount('THR') === 0) {
+                            continue; // masa kerja < 1 bulan: tidak dibuat item
+                        }
                         $totals = $calc->meta['totals'];
                         if ($input['basic_salary'] === 0) {
                             $calc->meta['flags'][] = 'NO_SALARY';
@@ -109,6 +115,24 @@ class PayrollRunService
 
             return $run;
         });
+    }
+
+    /**
+     * Bruto & PPh 21 reguler periode untuk selisih TER THR: pakai item run REGULAR periode ini bila ada (apa pun statusnya),
+     * jika belum ada dihitung sekarang dengan loader+kalkulator reguler. TODO(verify): run reguler yang dihitung ulang setelah THR → hitung ulang THR.
+     *
+     * @return array{bruto: int, pph21: int, source: string}
+     */
+    private function regularTax(PayrollPeriod $period, Employee $employee): array
+    {
+        $item = PayrollItem::query()->where('employee_id', $employee->id)
+            ->whereHas('run', fn ($q) => $q->where('period_id', $period->id)->where('type', PayrollRunType::REGULAR))->latest('id')->first();
+        if ($item) {
+            return ['bruto' => (int) ($item->calculation_snapshot['meta']['tax']['bruto'] ?? 0), 'pph21' => $item->pph21, 'source' => 'RUN'];
+        }
+        $calc = $this->calculator->calculate($this->loader->load($period, $employee));
+
+        return ['bruto' => (int) ($calc->meta['tax']['bruto'] ?? 0), 'pph21' => $calc->amount('PPH21'), 'source' => 'ESTIMATE'];
     }
 
     public function review(PayrollRun $run, User $actor): PayrollRun

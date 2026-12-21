@@ -10,7 +10,7 @@ function payrollInput(array $over = []): array
 {
     $ter = [[0, 5_400_000, '0'], [12_500_001, 13_750_000, '5'], [13_750_001, 15_100_000, '6']];
     $components = [];
-    foreach (['BASIC', 'T_JAB', 'T_KIN', 'T_ANAK', 'T_DIK', 'OT', 'ADJ'] as $c) {
+    foreach (['BASIC', 'T_JAB', 'T_KIN', 'T_ANAK', 'T_DIK', 'OT', 'ADJ', 'THR'] as $c) {
         $components[$c] = ['kind' => 'EARNING', 'is_taxable' => true];
     }
     foreach (['BPJS_KES_E', 'JHT_E', 'JP_E', 'PPH21', 'LOAN'] as $c) {
@@ -138,4 +138,34 @@ it('applies signed adjustments and caps loan installments at the remaining balan
 
     expect($c->amount('ADJ'))->toBe(-250_000)->and($c->amount('BASIC'))->toBe(10_100_000)
         ->and($c->amount('LOAN'))->toBe(400_000)->and($c->meta['loans'])->toBe([7 => 400_000]);
+});
+
+// THR (FR-PAY-10): upah tetap 10.000.000; reguler periode bruto 12.600.000 (TER 5% = 630.000). TER 7% untuk 15.100.001+.
+function thrInput(int $months): array
+{
+    return payrollInput(['run_type' => 'THR', 'thr' => ['months' => $months, 'regular' => ['bruto' => 12_600_000, 'pph21' => 630_000]],
+        'tax_tables' => ['ter' => [3 => [15_100_001, 100_000_000, '7']]]]);
+}
+
+it('pays THR proportionally under 12 months: 6 bln = 5.000.000, PPh = 7% × 17.600.000 − 630.000', function () {
+    $calc = (new PayrollCalculator)->calculate(thrInput(6));
+
+    expect($calc->amount('THR'))->toBe(5_000_000)
+        ->and($calc->amount('PPH21'))->toBe(602_000)
+        ->and(array_keys($calc->lines))->toBe(['THR', 'PPH21'])
+        ->and($calc->meta['tax']['bruto'])->toBe(5_000_000)
+        ->and($calc->meta['totals'])->toMatchArray(['gross' => 5_000_000, 'total_deduction' => 602_000, 'take_home_pay' => 4_398_000]);
+});
+
+it('pays one full fixed wage (incl. T_JAB) from 12 months', function () {
+    $calc = (new PayrollCalculator)->calculate(thrInput(30));
+    expect($calc->amount('THR'))->toBe(10_000_000)->and($calc->amount('PPH21'))->toBe(952_000); // 7% × 22.600.000 − 630.000
+
+    $jab = (new PayrollCalculator)->calculate(array_replace_recursive(thrInput(12), ['position' => ['bod_level' => 4, 'is_structural' => true]]));
+    expect($jab->amount('THR'))->toBe(12_000_000); // 10.000.000 + T_JAB 2.000.000
+});
+
+it('creates no THR under 1 month of service', function () {
+    $calc = (new PayrollCalculator)->calculate(thrInput(0));
+    expect($calc->lines)->toBe([])->and($calc->meta['totals']['gross'])->toBe(0);
 });

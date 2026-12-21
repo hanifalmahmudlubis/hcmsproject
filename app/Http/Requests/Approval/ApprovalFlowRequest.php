@@ -70,7 +70,7 @@ class ApprovalFlowRequest extends FormRequest
                 $ok = match (is_array($step) ? ApproverType::tryFrom((string) ($step['approver_type'] ?? '')) : null) {
                     ApproverType::DIRECT_SUPERIOR => $value === null,
                     ApproverType::SUPERIOR_AT_LEVEL => is_string($value) && ctype_digit($value) && BodLevel::tryFrom((int) $value) !== null,
-                    ApproverType::ROLE => is_string($value) && Role::query()->where('name', $value)->exists(),
+                    ApproverType::ROLE => is_string($value) && Role::query()->where('name', $value)->whereNotIn('name', ['employee', 'integration'])->exists(), // bukan role approver
                     ApproverType::USER => is_string($value) && Str::isUuid($value) && User::query()->where('public_id', $value)->where('is_active', true)->exists(),
                     null => true, // sudah ditolak rule enum
                 };
