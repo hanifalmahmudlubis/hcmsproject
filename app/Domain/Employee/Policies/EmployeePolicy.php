@@ -33,6 +33,18 @@ class EmployeePolicy
         return $user->can('employee.update') && $this->view($user, $employee);
     }
 
+    /** Data keluarga (FR-EMP-05): HR pengelola, atau karyawan melihat keluarganya sendiri. */
+    public function viewFamily(User $user, Employee $employee): bool
+    {
+        return $employee->user_id === $user->id || $this->update($user, $employee);
+    }
+
+    /** Gaji hanya HR pengelola data karyawan — manajer/BOD tidak melihat gaji bawahan. */
+    public function viewSalary(User $user, Employee $employee): bool
+    {
+        return $this->update($user, $employee);
+    }
+
     public function import(User $user): bool
     {
         return $user->can('employee.import');

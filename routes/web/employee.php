@@ -1,13 +1,22 @@
 <?php
 
-use App\Http\Controllers\Web\StubPageController;
+use App\Http\Controllers\Web\EmployeeController;
 use Illuminate\Support\Facades\Route;
 
-// Employee & Organization (Tahap 1: halaman kerangka).
-Route::get('/employees', StubPageController::class)->defaults('feature', 'employee')->defaults('title', 'Karyawan')->middleware('can:employee.view')->name('employees.index');
-Route::get('/employees/create', StubPageController::class)->defaults('feature', 'employee')->defaults('title', 'Tambah Karyawan')->middleware('can:employee.create')->name('employees.create');
-Route::get('/employees/{employee}', StubPageController::class)->defaults('feature', 'employee')->defaults('title', 'Detail Karyawan')->middleware('can:employee.view')->name('employees.show');
-Route::get('/employees/{employee}/edit', StubPageController::class)->defaults('feature', 'employee')->defaults('title', 'Ubah Karyawan')->middleware('can:employee.update')->name('employees.edit');
-Route::get('/employees/{employee}/family', StubPageController::class)->defaults('feature', 'employee')->defaults('title', 'Data Keluarga')->middleware('can:employee.view')->name('employees.family');
+// Employee (docs/10). Detail & keluarga tanpa middleware `can:` agar karyawan bisa melihat datanya sendiri;
+// otorisasi di controller lewat EmployeePolicy + scope visibleTo (404 di luar scope).
+Route::controller(EmployeeController::class)->group(function () {
+    Route::get('/employees', 'index')->middleware('can:employee.view')->name('employees.index');
+    Route::get('/employees/create', 'create')->middleware('can:employee.create')->name('employees.create');
+    Route::post('/employees', 'store')->middleware('can:employee.create')->name('employees.store');
+    Route::get('/employees/{employee}', 'show')->name('employees.show');
+    Route::get('/employees/{employee}/edit', 'edit')->middleware('can:employee.update')->name('employees.edit');
+    Route::patch('/employees/{employee}', 'update')->middleware('can:employee.update')->name('employees.update');
+    Route::get('/employees/{employee}/family', 'family')->name('employees.family');
+    Route::post('/employees/{employee}/family', 'familyStore')->middleware('can:employee.update')->name('employees.family.store');
+    Route::patch('/employees/{employee}/family/{familyMember}', 'familyUpdate')->middleware('can:employee.update')->name('employees.family.update');
+    Route::post('/employees/{employee}/assignments', 'assignmentStore')->middleware('can:employee.mutate')->name('employees.assignments.store');
+    Route::post('/employees/{employee}/salaries', 'salaryStore')->middleware('can:employee.update')->name('employees.salaries.store');
 
-Route::get('/team', StubPageController::class)->defaults('feature', 'employee')->defaults('title', 'Tim Saya')->middleware('can:team.view')->name('team.index');
+    Route::get('/team', 'team')->middleware('can:team.view')->name('team.index');
+});

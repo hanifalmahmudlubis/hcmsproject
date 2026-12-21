@@ -6,6 +6,7 @@ namespace App\Domain\Employee\Models;
 
 use App\Domain\Employee\Enums\EducationLevel;
 use App\Domain\Employee\Enums\FamilyRelation;
+use App\Models\Concerns\HasPublicId;
 use Database\Factories\Employee\FamilyMemberFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -16,9 +17,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class FamilyMember extends Model
 {
     /** @use HasFactory<FamilyMemberFactory> */
-    use HasFactory;
+    use HasFactory, HasPublicId;
 
     protected $fillable = ['employee_id', 'relation', 'name', 'birth_date', 'is_dependent', 'education_level', 'is_married', 'is_working'];
+
+    protected $hidden = ['id', 'employee_id'];
 
     protected function casts(): array
     {
