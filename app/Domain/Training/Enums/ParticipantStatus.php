@@ -12,4 +12,7 @@ enum ParticipantStatus: string
     case ATTENDED = 'ATTENDED';
     case COMPLETED = 'COMPLETED';
     case CANCELLED = 'CANCELLED';
+    // Dicerminkan dari approval (ApprovalService::mirror).
+    case RETURNED = 'RETURNED';
+    case CANCEL_PENDING = 'CANCEL_PENDING';
 }

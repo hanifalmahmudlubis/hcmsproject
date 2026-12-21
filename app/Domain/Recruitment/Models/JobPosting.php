@@ -7,6 +7,7 @@ namespace App\Domain\Recruitment\Models;
 use App\Models\Concerns\HasPublicId;
 use Database\Factories\Recruitment\JobPostingFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -41,5 +42,13 @@ class JobPosting extends Model
     public function applications(): HasMany
     {
         return $this->hasMany(JobApplication::class, 'posting_id');
+    }
+
+    /** Lowongan publik yang sedang dibuka (tanggal lokal tampilan). @param Builder<self> $query */
+    public function scopeOpenPublic(Builder $query): void
+    {
+        $today = now(config('hcms.display_timezone'))->toDateString();
+        $query->where('is_public', true)->where('open_date', '<=', $today)
+            ->where(fn ($q) => $q->whereNull('close_date')->orWhere('close_date', '>=', $today));
     }
 }

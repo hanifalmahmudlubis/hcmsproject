@@ -21,7 +21,7 @@ final class Rbac
         'approval.flow.manage',
         'payroll.view', 'payroll.manage', 'payroll.configure', 'payroll.lock', 'payroll.publish', 'payroll.export',
         'performance.view', 'performance.manage',
-        'recruitment.manage',
+        'recruitment.request', 'recruitment.manage',
         'training.manage',
         'document.view', 'document.manage',
         'announcement.manage',
@@ -34,7 +34,7 @@ final class Rbac
 
     private const MANAGER = [
         'team.view', 'employee.view', 'org.view', 'attendance.view', 'leave.view',
-        'overtime.view', 'business_trip.view', 'performance.view', 'document.view',
+        'overtime.view', 'business_trip.view', 'performance.view', 'document.view', 'recruitment.request',
     ];
 
     /**

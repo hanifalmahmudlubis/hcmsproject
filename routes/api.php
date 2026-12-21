@@ -1,7 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
-use App\Http\Controllers\NotImplementedController;
+use App\Http\Controllers\Api\V1\PublicJobController;
 use Illuminate\Support\Facades\Route;
 
 // Prefix /api/v1 diatur di bootstrap/app.php. Nama route: api.v1.*
@@ -10,9 +10,9 @@ Route::name('api.v1.')->group(function () {
 
     // Endpoint publik karir (tanpa token), docs/08 §4: apply dibatasi 5/jam per IP.
     Route::prefix('public/jobs')->name('public.jobs.')->middleware('throttle:api')->group(function () {
-        Route::get('/', NotImplementedController::class)->defaults('feature', 'recruitment')->name('index');
-        Route::get('/{jobPosting}', NotImplementedController::class)->defaults('feature', 'recruitment')->name('show');
-        Route::post('/{jobPosting}/apply', NotImplementedController::class)->defaults('feature', 'recruitment')
+        Route::get('/', [PublicJobController::class, 'index'])->name('index');
+        Route::get('/{jobPosting}', [PublicJobController::class, 'show'])->whereUuid('jobPosting')->name('show');
+        Route::post('/{jobPosting}/apply', [PublicJobController::class, 'apply'])->whereUuid('jobPosting')
             ->withoutMiddleware('throttle:api')->middleware('throttle:public-apply')->name('apply');
     });
 

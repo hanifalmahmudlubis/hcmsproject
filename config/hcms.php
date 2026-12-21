@@ -52,6 +52,27 @@ return [
         'max_weekly_minutes' => (int) env('HCMS_OT_MAX_WEEKLY_MIN', 1080),
     ],
 
+    'recruitment' => [
+        // FR-REC-05: anonimisasi kandidat setelah semua lamarannya selesai/ditutup sekian hari. TODO(verify) UU PDP / legal.
+        'retention_days' => (int) env('HCMS_REC_RETENTION_DAYS', 365),
+        // Anti-bot tanpa captcha pihak ketiga: form harus diisi minimal sekian detik dan token berumur maks sekian menit.
+        'min_fill_seconds' => (int) env('HCMS_REC_MIN_FILL_SECONDS', 3),
+        'max_form_age_minutes' => 180,
+        // Checklist onboarding default: [judul, due_date = join_date + sekian hari].
+        'onboarding_tasks' => [
+            ['Lengkapi berkas administrasi karyawan', 3],
+            ['Serah terima perangkat kerja & akun', 1],
+            ['Orientasi perusahaan & kebijakan', 7],
+            ['Perkenalan dengan tim & atasan langsung', 7],
+            ['Daftarkan BPJS Kesehatan & Ketenagakerjaan', 14],
+        ],
+    ],
+
+    'training' => [
+        // FR-TRN-04: pengingat sertifikasi kedaluwarsa H-sekian.
+        'expiry_reminder_days' => [60, 30],
+    ],
+
     'payroll' => [
         // Cut-off data absen/lembur: tanggal mulai (bulan lalu) s/d tanggal akhir (bulan ini).
         'cutoff_start_day' => 21,
@@ -86,11 +107,11 @@ return [
         'overtime' => ['label' => 'Lembur', 'status' => 'done', 'stage' => 6],
         'payroll' => ['label' => 'Payroll', 'status' => 'in_progress', 'stage' => 7],
         'business_trip' => ['label' => 'Perjalanan Dinas', 'status' => 'done', 'stage' => 9],
-        'performance' => ['label' => 'Kinerja', 'status' => 'skeleton', 'stage' => 10],
-        'document' => ['label' => 'Dokumen', 'status' => 'skeleton', 'stage' => 11],
-        'announcement' => ['label' => 'Pengumuman', 'status' => 'skeleton', 'stage' => 11],
-        'recruitment' => ['label' => 'Rekrutmen', 'status' => 'skeleton', 'stage' => 12],
-        'training' => ['label' => 'Pelatihan', 'status' => 'skeleton', 'stage' => 12],
+        'performance' => ['label' => 'Kinerja', 'status' => 'done', 'stage' => 10],
+        'document' => ['label' => 'Dokumen', 'status' => 'done', 'stage' => 11],
+        'announcement' => ['label' => 'Pengumuman', 'status' => 'done', 'stage' => 11],
+        'recruitment' => ['label' => 'Rekrutmen', 'status' => 'done', 'stage' => 12],
+        'training' => ['label' => 'Pelatihan', 'status' => 'done', 'stage' => 12],
         'system' => ['label' => 'Pengaturan Sistem', 'status' => 'done', 'stage' => 13],
     ],
 

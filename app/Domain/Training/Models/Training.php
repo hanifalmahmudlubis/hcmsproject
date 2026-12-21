@@ -38,4 +38,10 @@ class Training extends Model
     {
         return $this->hasMany(TrainingParticipant::class);
     }
+
+    /** Peserta yang memegang kursi (bukan ditolak/dibatalkan). @return HasMany<TrainingParticipant, $this> */
+    public function activeParticipants(): HasMany
+    {
+        return $this->participants()->whereNotIn('status', ['REJECTED', 'CANCELLED']);
+    }
 }

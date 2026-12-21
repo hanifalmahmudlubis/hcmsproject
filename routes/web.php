@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Web\AuthController;
+use App\Http\Controllers\Web\CareersController;
 use App\Http\Controllers\Web\DashboardController;
 use App\Http\Controllers\Web\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -12,9 +13,10 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'store'])->middleware('throttle:login')->name('login.store');
 });
 
-// Halaman karir publik (tanpa login) — kerangka Tahap 1, diisi di Tahap 12.
-Route::view('/careers', 'careers.stub')->name('careers.index');
-Route::view('/careers/{jobPosting}', 'careers.stub')->name('careers.show');
+// Halaman karir publik (tanpa login). Apply dibatasi 5/jam per IP (limiter public-apply).
+Route::get('/careers', [CareersController::class, 'index'])->name('careers.index');
+Route::get('/careers/{jobPosting}', [CareersController::class, 'show'])->whereUuid('jobPosting')->name('careers.show');
+Route::post('/careers/{jobPosting}/apply', [CareersController::class, 'apply'])->whereUuid('jobPosting')->middleware('throttle:public-apply')->name('careers.apply');
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');

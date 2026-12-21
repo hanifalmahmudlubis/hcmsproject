@@ -11,4 +11,8 @@ enum RequisitionStatus: string
     case APPROVED = 'APPROVED';
     case REJECTED = 'REJECTED';
     case CLOSED = 'CLOSED';
+    // Dicerminkan dari approval (ApprovalService::mirror).
+    case RETURNED = 'RETURNED';
+    case CANCELLED = 'CANCELLED';
+    case CANCEL_PENDING = 'CANCEL_PENDING';
 }

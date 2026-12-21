@@ -5,6 +5,10 @@ use App\Domain\Document\Actions\RemindExpiringDocuments;
 use App\Domain\Employee\Models\Employee;
 use App\Domain\Leave\Models\LeaveBalance;
 use App\Domain\Leave\Services\LeaveBalanceService;
+use App\Domain\Recruitment\Actions\AnonymizeCandidates;
+use App\Domain\Training\Models\Certification;
+use App\Domain\Training\Notifications\CertificationExpiring;
+use App\Models\User;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
@@ -50,3 +54,33 @@ Artisan::command('documents:remind-expiring', fn (RemindExpiringDocuments $remin
     ->purpose('Kirim notifikasi dokumen yang segera kedaluwarsa');
 
 Schedule::command('documents:remind-expiring')->dailyAt('07:00')->timezone(config('hcms.display_timezone'))->withoutOverlapping();
+
+// FR-REC-05: anonimisasi data kandidat setelah masa retensi PDP (config hcms.recruitment.retention_days). Idempotent.
+Artisan::command('recruitment:anonymize {--days= : timpa retention_days}', function (AnonymizeCandidates $anonymize) {
+    $count = $anonymize->handle($this->option('days') === null ? null : (int) $this->option('days'));
+    $this->info("$count kandidat dianonimkan.");
+})->purpose('Anonimkan kandidat yang melewati masa retensi (UU PDP)');
+
+Schedule::command('recruitment:anonymize')->dailyAt('02:00')->timezone(config('hcms.display_timezone'))->withoutOverlapping();
+
+// FR-TRN-04: ingatkan sertifikasi yang kedaluwarsa H-60/H-30 (config hcms.training.expiry_reminder_days) ke pemilik + HR pelatihan.
+Artisan::command('certifications:remind-expiring', function () {
+    $today = now(config('hcms.display_timezone'))->startOfDay()->toImmutable();
+    $managers = User::permission('training.manage')->get();
+    $sent = 0;
+    foreach (config('hcms.training.expiry_reminder_days') as $days) {
+        Certification::query()->with('employee.user')->whereDate('expires_at', $today->addDays($days)->toDateString())->each(function ($cert) use ($managers, $days, $today, &$sent) {
+            foreach ($managers->concat([$cert->employee->user])->filter()->unique('id') as $user) {
+                $done = $user->notifications()->where('type', CertificationExpiring::class)->where('created_at', '>=', $today)
+                    ->whereRaw("(data::jsonb)->>'certification_id' = ? and (data::jsonb)->>'days' = ?", [$cert->public_id, (string) $days])->exists();
+                if (! $done) {
+                    $user->notify(new CertificationExpiring($cert, $days));
+                    $sent++;
+                }
+            }
+        });
+    }
+    $this->info("$sent pengingat sertifikasi dikirim.");
+})->purpose('Kirim pengingat sertifikasi yang segera kedaluwarsa (H-60/H-30)');
+
+Schedule::command('certifications:remind-expiring')->dailyAt('07:00')->timezone(config('hcms.display_timezone'))->withoutOverlapping();
