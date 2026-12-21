@@ -219,6 +219,7 @@ Halaman stub membaca status ini untuk menampilkan badge. Saat sebuah modul seles
 ### Tahap 9 — Perjalanan Dinas (`FR-BT`)
 Anggaran, tarif uang harian per level & zona, approval by nominal, uang muka, realisasi, status absen DINAS.
 **Exit criteria:** flow bertingkat sesuai nominal diuji; realisasi dengan selisih benar.
+**Status:** ✅ selesai (lihat catatan Tahap 9 di bawah).
 
 ### Tahap 10 — Kinerja / KPI (`FR-KPI`)
 Periode, KPI & bobot, self-assessment → penilaian atasan → kalibrasi HR → final; hubungkan skor ke faktor `T_KIN`.
@@ -255,7 +256,7 @@ Legenda: ⬜ belum · 🟦 kerangka (Tahap 1) · 🟨 sedang dikerjakan · ✅ s
 | Overtime | 6 | ✅ |
 | Payroll (hitung) | 7 | 🟨 kode selesai — menunggu verifikasi angka regulasi oleh konsultan pajak/HR |
 | Payroll (slip, export) & API | 8 | ✅ (UAT & deploy staging belum) |
-| Business Trip | 9 | 🟦 |
+| Business Trip | 9 | ✅ |
 | Performance | 10 | 🟦 |
 | Document | 11 | 🟦 |
 | Announcement | 11 | 🟦 |
@@ -278,6 +279,8 @@ Legenda: ⬜ belum · 🟦 kerangka (Tahap 1) · 🟨 sedang dikerjakan · ✅ s
 - **Tahap 6:** jabatan `overtime_eligible = false` ditolak saat mengajukan lembur (403 `OVERTIME_NOT_ELIGIBLE`), bukan sekadar tidak dibayar. Batas 4 jam/hari & 18 jam/minggu (minggu ISO Sen–Min) dihitung dari **rencana** pengajuan aktif dan selalu **blok** (tidak ada mode peringatan); berlaku juga di hari libur — `TODO(verify)` PP 35/2021. `actual_minutes` = irisan rencana disetujui ∩ check-in..check-out, disimpan mentah (pembulatan 30 menit di payroll, Tahap 7); dihitung ulang setiap status harian dihitung ulang dan saat approval final; dikosongkan bila lembur dibatalkan.
 - **Tahap 7:** lihat docs/05 §8 "Catatan implementasi". Tunjangan jabatan diambil dari setting `allowance.position_by_bod_level` (bukan kolom jabatan/grade). "Upah" untuk lembur, BPJS & potongan alpha = gaji pokok + T_JAB (tanpa aturan 75%). T_DIK & cicilan pinjaman baru dicatat saat LOCK. Run 1.054 karyawan = 13 detik (lokal). Tambahan endpoint `POST /payroll/runs/{id}/reopen` dan `/payroll/loans`.
 - **Tahap 8:** export "Excel" = CSV UTF-8 BOM `;` (tanpa library baru); `bank_csv` delimiter `,`. `GET /payslips/{id}/download` → 200 `{url, expires_in}` (signed URL 5 menit), bukan 302. Laporan BPJS & PPh 21 hanya via web. Token integrasi = satu akun layanan (role `integration`, tanpa permission) per token; **ability token belum ditegakkan per endpoint → token integrasi saat ini 403 di semua endpoint modul** (Tahap 13). Nominal gaji di audit log dimasking kecuali `payroll.view`. UAT paralel & deploy staging di luar jangkauan sesi ini.
+- **Tahap 9:** uang harian = setting `payroll_settings.business_trip` (`per_diem` per zona DOMESTIC/OVERSEAS × level BOD `0`–`4` + `staff` non-struktural; angka CONTOH DEMO, `TODO(verify)` kebijakan perusahaan), dibaca pada tanggal berangkat; zona = `is_overseas`; level = jabatan utama pemegang. PER_DIEM planned = Σ peserta × hari kalender (pulang−berangkat+1), dihitung server (bukan input). Peserta = pemohon + karyawan aktif lain (maks 20 total, tanpa duplikat); bentrok tanggal dengan cuti PENDING/RETURNED/APPROVED/CANCEL_PENDING atau dinas aktif lain milik peserta → 409, dicek saat simpan dan saat ajukan. Draf & status RETURNED boleh diubah (PATCH menimpa semua field). Ambang approval mengikuti **docs/04 §8** (`total_amount` = `total_budget`; > 10 jt BOD-2, > 50 jt BOD-1, luar negeri BOD, lalu finance); docs/02 FR-BT-03 berbeda dan **belum diputuskan pemilik**. Realisasi: hanya pemohon, status APPROVED, setelah/pada tanggal pulang; satu baris biaya per kategori, `actual_amount` wajib semua kategori, bukti opsional (pdf/jpg/png ≤ 5 MB, disk privat `business-trip-receipts/`, diunduh lewat route ber-Policy); sekali simpan → COMPLETED (tidak bisa diubah/dibatalkan). `settlement` = realisasi − uang muka (positif perusahaan membayar, negatif karyawan mengembalikan); pelunasan/pengembalian dana belum diintegrasikan ke payroll. Laporan FR-BT-06 (web + CSV): `business_trip.manage` (finance) melihat semua, `business_trip.view` dibatasi `Employee::visibleTo`; draf tidak ikut. Unit laporan = unit jabatan utama pemohon saat berangkat. Peserta dibatasi ke scope pemohon atau tim atasan langsungnya (yang menyetujui) — web & API sama; peserta tidak dimintai persetujuan.
+- **Checkpoint Tahap 5–9 (2026-12-21):** suite penuh 557 lulus (2589 assertion) di DB bersih, Pint lulus, `migrate:fresh --seed` OK, `npm run build` OK, smoke Playwright (6 role, mobile) tanpa error selain 403 yang memang sesuai RBAC. Security review modul P0 → perbaikan: remember-me user nonaktif, ubah role diri sendiri, officer+approver satu orang, HR ubah gaji/rekening sendiri, adjustment/pinjaman untuk diri sendiri, slip BOD hanya `payroll.lock`, header keamanan. Sisa (Tahap 13): ability token integrasi, role approver dibatasi, akun karyawan TERMINATED, lockout per email, CSP, filter BOD di export.
 - Nama tabel mengikuti docs/07 (`documents`, `training_participants`, `payroll_items`), bukan nama di brief.
 
 

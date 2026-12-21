@@ -47,6 +47,11 @@ class PayrollSettingSeeder extends Seeder
                 'education_rates' => ['SD' => 1_000_000, 'SMP' => 1_500_000, 'SMA' => 2_000_000, 'D3' => 3_000_000, 'S1' => 3_500_000],
                 'education_pay_month' => 7,
             ]],
+            // Uang harian perjalanan dinas per zona & level BOD ("staff" = jabatan non-struktural). TODO(verify): kebijakan perusahaan — angka CONTOH DEMO.
+            ['business_trip', self::FROM, ['per_diem' => [
+                'DOMESTIC' => ['0' => 1_500_000, '1' => 1_000_000, '2' => 750_000, '3' => 600_000, '4' => 500_000, 'staff' => 400_000],
+                'OVERSEAS' => ['0' => 3_000_000, '1' => 2_500_000, '2' => 2_000_000, '3' => 1_500_000, '4' => 1_250_000, 'staff' => 1_000_000],
+            ]]],
             ['tukin', self::FROM, [
                 'performance_factors' => ['ISTIMEWA' => '1.2', 'BAIK' => '1', 'CUKUP' => '0.8', 'KURANG' => '0.5'],
                 'default_category' => 'BAIK',

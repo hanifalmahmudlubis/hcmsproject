@@ -76,7 +76,7 @@ return [
         'permission' => ['label' => 'Izin', 'status' => 'done', 'stage' => 5],
         'overtime' => ['label' => 'Lembur', 'status' => 'done', 'stage' => 6],
         'payroll' => ['label' => 'Payroll', 'status' => 'in_progress', 'stage' => 7],
-        'business_trip' => ['label' => 'Perjalanan Dinas', 'status' => 'skeleton', 'stage' => 9],
+        'business_trip' => ['label' => 'Perjalanan Dinas', 'status' => 'done', 'stage' => 9],
         'performance' => ['label' => 'Kinerja', 'status' => 'skeleton', 'stage' => 10],
         'document' => ['label' => 'Dokumen', 'status' => 'skeleton', 'stage' => 11],
         'announcement' => ['label' => 'Pengumuman', 'status' => 'skeleton', 'stage' => 11],
