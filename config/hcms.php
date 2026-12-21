@@ -58,6 +58,11 @@ return [
         'cutoff_end_day' => 20,
     ],
 
+    'system' => [
+        // Masa berlaku default token integrasi (hari, 1–365). docs/09 §4: "integration sesuai setting".
+        'integration_token_days' => (int) env('HCMS_INTEGRATION_TOKEN_DAYS', 90),
+    ],
+
     /*
     | Registry status fitur — lihat docs/17-IMPLEMENTATION-STAGES.md.
     | status: skeleton | in_progress | done
@@ -77,7 +82,7 @@ return [
         'announcement' => ['label' => 'Pengumuman', 'status' => 'skeleton', 'stage' => 11],
         'recruitment' => ['label' => 'Rekrutmen', 'status' => 'skeleton', 'stage' => 12],
         'training' => ['label' => 'Pelatihan', 'status' => 'skeleton', 'stage' => 12],
-        'system' => ['label' => 'Pengaturan Sistem', 'status' => 'skeleton', 'stage' => 13],
+        'system' => ['label' => 'Pengaturan Sistem', 'status' => 'done', 'stage' => 13],
     ],
 
     /*

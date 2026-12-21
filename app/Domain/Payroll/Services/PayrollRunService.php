@@ -8,6 +8,7 @@ use App\Domain\Employee\Models\Employee;
 use App\Domain\Payroll\Calculators\PayrollCalculator;
 use App\Domain\Payroll\Enums\PayrollRunStatus as S;
 use App\Domain\Payroll\Enums\PayrollRunType;
+use App\Domain\Payroll\Jobs\GeneratePayslip;
 use App\Domain\Payroll\Models\AnnualAllowancePayment;
 use App\Domain\Payroll\Models\EmployeeLoan;
 use App\Domain\Payroll\Models\PayrollItem;
@@ -21,7 +22,7 @@ use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Siklus payroll run (docs/05 §2): DRAFT → CALCULATED ⇄ (recalculate) → REVIEWED → LOCKED.
+ * Siklus payroll run (docs/05 §2): DRAFT → CALCULATED ⇄ (recalculate) → REVIEWED → LOCKED → PUBLISHED.
  * Semua transisi mengunci baris run (FOR UPDATE). LOCKED/PUBLISHED immutable → 409.
  * Efek samping hanya saat LOCK: cicilan pinjaman berkurang & T_DIK dicatat (guard 1×/tahun).
  */
@@ -155,6 +156,30 @@ class PayrollRunService
 
             return $run;
         });
+    }
+
+    /** LOCKED → PUBLISHED. Slip PDF + notifikasi dibuat oleh job per item setelah transaksi commit. */
+    public function publish(PayrollRun $run, User $actor): PayrollRun
+    {
+        $run = DB::transaction(function () use ($run, $actor) {
+            $run = $this->lockRun($run, [S::LOCKED]);
+            $negative = $run->items()->where('take_home_pay', '<', 0)->count();
+            if ($negative > 0) {
+                throw new DomainError('PAYROLL_NEGATIVE_THP', __(':n karyawan ber-THP negatif; tidak bisa dipublikasi.', ['n' => $negative]));
+            }
+            $run->update(['status' => S::PUBLISHED, 'published_at' => now()]);
+            $this->audit($run, $actor, 'payroll.run_published');
+
+            return $run;
+        });
+
+        $run->items()->select('id')->chunkById(500, function ($items) {
+            foreach ($items as $item) {
+                GeneratePayslip::dispatch($item->id);
+            }
+        });
+
+        return $run;
     }
 
     /** @param list<S> $from */

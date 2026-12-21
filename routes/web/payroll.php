@@ -3,18 +3,21 @@
 use App\Http\Controllers\Web\EmployeeLoanController;
 use App\Http\Controllers\Web\PayrollAdjustmentController;
 use App\Http\Controllers\Web\PayrollComponentController;
+use App\Http\Controllers\Web\PayrollReportController;
 use App\Http\Controllers\Web\PayrollRunController;
 use App\Http\Controllers\Web\PayrollSettingController;
-use App\Http\Controllers\Web\StubPageController;
+use App\Http\Controllers\Web\PayslipController;
 use Illuminate\Support\Facades\Route;
 
-// Payroll (docs/10 §2 PY1–PY4, §4.4–4.5). Slip gaji & laporan = Tahap 8 (masih stub).
-$page = fn (string $uri, string $title) => Route::get($uri, StubPageController::class)
-    ->defaults('feature', 'payroll')->defaults('title', $title);
+// Payroll (docs/10 §2 PY1–PY4, §4.4–4.5).
 
-// Slip gaji milik sendiri — tanpa permission (scope pemilik di Policy saat implementasi).
-$page('/payslips', 'Slip Gaji')->name('payslips.index');
-$page('/payslips/{payslip}', 'Detail Slip Gaji')->name('payslips.show');
+// Slip gaji — tanpa permission; pemilik (PUBLISHED) atau payroll.view dicek Policy, selain itu 404.
+Route::controller(PayslipController::class)->group(function () {
+    Route::get('/payslips', 'index')->name('payslips.index');
+    Route::get('/payslips/{payslip}', 'show')->whereUuid('payslip')->name('payslips.show');
+    // URL bertanda tangan 5 menit dari API GET /payslips/{id}/download atau halaman slip.
+    Route::get('/payslips/{payslip}/download', 'download')->middleware('signed')->whereUuid('payslip')->name('payslips.download');
+});
 
 Route::controller(PayrollRunController::class)->group(function () {
     Route::get('/payroll/runs', 'index')->middleware('can:payroll.view')->name('payroll.runs.index');
@@ -27,6 +30,8 @@ Route::controller(PayrollRunController::class)->group(function () {
     // payroll.manage ATAU payroll.lock → Policy reopen di controller.
     Route::post('/payroll/runs/{run}/reopen', 'reopen')->whereUuid('run')->name('payroll.runs.reopen');
     Route::post('/payroll/runs/{run}/lock', 'lock')->middleware('can:payroll.lock')->whereUuid('run')->name('payroll.runs.lock');
+    Route::post('/payroll/runs/{run}/publish', 'publish')->middleware('can:payroll.publish')->whereUuid('run')->name('payroll.runs.publish');
+    Route::get('/payroll/runs/{run}/export', 'export')->middleware('can:payroll.export')->whereUuid('run')->name('payroll.runs.export');
     Route::get('/payroll/items/{item}', 'item')->middleware('can:payroll.view')->whereUuid('item')->name('payroll.items.show');
 });
 
@@ -46,4 +51,4 @@ Route::middleware('can:payroll.manage')->group(function () {
     Route::post('/payroll/loans', [EmployeeLoanController::class, 'store'])->name('payroll.loans.store');
 });
 
-$page('/payroll/reports', 'Laporan & Export Payroll')->middleware('can:payroll.export')->name('payroll.reports.index');
+Route::get('/payroll/reports', PayrollReportController::class)->middleware('can:payroll.export')->name('payroll.reports.index');

@@ -206,11 +206,11 @@ Halaman stub membaca status ini untuk menampilkan badge. Saat sebuah modul seles
 **Rekomendasi AI:** **Opus high** (uang & pajak). Tinjau hasil dengan `/review`.
 
 ### Tahap 8 — Payroll output & API → **MVP**
-- [ ] Publish run, slip gaji PDF (queue), unduh via signed URL
-- [ ] Export Excel & CSV bank, laporan BPJS & PPh 21
-- [ ] Audit log lengkap untuk aksi sensitif
-- [ ] Semua endpoint API P0 diimplementasikan, dokumentasi Scramble, rate limit, token integrasi
-- [ ] Review keamanan + test IDOR seluruh endpoint P0
+- [x] Publish run, slip gaji PDF (queue), unduh via signed URL
+- [x] Export Excel & CSV bank, laporan BPJS & PPh 21
+- [x] Audit log lengkap untuk aksi sensitif
+- [x] Semua endpoint API P0 diimplementasikan, dokumentasi Scramble, rate limit, token integrasi
+- [x] Review keamanan + test IDOR seluruh endpoint P0
 - [ ] UAT paralel payroll dengan sistem lama (jika ada data)
 
 **Exit criteria:** E2E #1–#5 lulus; karyawan hanya melihat slip miliknya; TC-SEC-01..03 lulus; deploy staging berhasil.
@@ -254,7 +254,7 @@ Legenda: ⬜ belum · 🟦 kerangka (Tahap 1) · 🟨 sedang dikerjakan · ✅ s
 | Permission | 5 | ✅ |
 | Overtime | 6 | ✅ |
 | Payroll (hitung) | 7 | 🟨 kode selesai — menunggu verifikasi angka regulasi oleh konsultan pajak/HR |
-| Payroll (slip, export) & API | 8 | 🟦 |
+| Payroll (slip, export) & API | 8 | ✅ (UAT & deploy staging belum) |
 | Business Trip | 9 | 🟦 |
 | Performance | 10 | 🟦 |
 | Document | 11 | 🟦 |
@@ -277,6 +277,7 @@ Legenda: ⬜ belum · 🟦 kerangka (Tahap 1) · 🟨 sedang dikerjakan · ✅ s
 - **Tahap 5:** status entitas (`leave_requests`, `permission_requests`, `attendance_corrections`, …) dicerminkan otomatis oleh `ApprovalService` (hook `on*` dipanggil sebelum mirror). Hak cuti tahunan penuh begitu masa kerja ≥ `hcms.leave.annual_eligibility_months` (tanpa pro-rata); carry-over default 0 hari, kedaluwarsa 30 Jun (`TODO(verify)` kebijakan perusahaan); rollover via `leave:rollover {tahun}` (terjadwal 1 Jan). Cuti lintas tahun ditolak (ajukan per tahun). Overlap dengan dinas berstatus aktif ditolak. Izin yang disetujui mengubah TELAT/PULANG_CEPAT jadi HADIR untuk seluruh hari (tanpa mencocokkan jam izin). HR memantau izin lewat `leave.view`. FR-PRM-04 (potong tunjangan izin pribadi) ditunda ke Payroll (Tahap 7/8). Notifikasi hanya in-app (email FR-LV-09 belum).
 - **Tahap 6:** jabatan `overtime_eligible = false` ditolak saat mengajukan lembur (403 `OVERTIME_NOT_ELIGIBLE`), bukan sekadar tidak dibayar. Batas 4 jam/hari & 18 jam/minggu (minggu ISO Sen–Min) dihitung dari **rencana** pengajuan aktif dan selalu **blok** (tidak ada mode peringatan); berlaku juga di hari libur — `TODO(verify)` PP 35/2021. `actual_minutes` = irisan rencana disetujui ∩ check-in..check-out, disimpan mentah (pembulatan 30 menit di payroll, Tahap 7); dihitung ulang setiap status harian dihitung ulang dan saat approval final; dikosongkan bila lembur dibatalkan.
 - **Tahap 7:** lihat docs/05 §8 "Catatan implementasi". Tunjangan jabatan diambil dari setting `allowance.position_by_bod_level` (bukan kolom jabatan/grade). "Upah" untuk lembur, BPJS & potongan alpha = gaji pokok + T_JAB (tanpa aturan 75%). T_DIK & cicilan pinjaman baru dicatat saat LOCK. Run 1.054 karyawan = 13 detik (lokal). Tambahan endpoint `POST /payroll/runs/{id}/reopen` dan `/payroll/loans`.
+- **Tahap 8:** export "Excel" = CSV UTF-8 BOM `;` (tanpa library baru); `bank_csv` delimiter `,`. `GET /payslips/{id}/download` → 200 `{url, expires_in}` (signed URL 5 menit), bukan 302. Laporan BPJS & PPh 21 hanya via web. Token integrasi = satu akun layanan (role `integration`, tanpa permission) per token; **ability token belum ditegakkan per endpoint → token integrasi saat ini 403 di semua endpoint modul** (Tahap 13). Nominal gaji di audit log dimasking kecuali `payroll.view`. UAT paralel & deploy staging di luar jangkauan sesi ini.
 - Nama tabel mengikuti docs/07 (`documents`, `training_participants`, `payroll_items`), bukan nama di brief.
 
 

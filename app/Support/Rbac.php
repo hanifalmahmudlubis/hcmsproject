@@ -29,6 +29,9 @@ final class Rbac
         'system.configure',
     ];
 
+    /** Ability token integrasi (Sanctum) yang boleh dipilih admin — docs/09 §4 "abilities minimal". */
+    public const INTEGRATION_ABILITIES = ['employees.read', 'attendance.read', 'leave.read', 'payroll.read'];
+
     private const MANAGER = [
         'team.view', 'employee.view', 'org.view', 'attendance.view', 'leave.view',
         'overtime.view', 'business_trip.view', 'performance.view', 'document.view',

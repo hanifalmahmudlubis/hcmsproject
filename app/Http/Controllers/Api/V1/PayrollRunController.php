@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Domain\Payroll\Actions\ExportPayrollRun;
 use App\Domain\Payroll\Actions\ListPayrollItems;
 use App\Domain\Payroll\Actions\QueuePayrollCalculation;
 use App\Domain\Payroll\Actions\SummarizePayrollRun;
@@ -19,6 +20,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Gate;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /** Siklus run payroll (docs/05 §2, docs/08). Transisi status & aturan immutable ada di PayrollRunService. */
 class PayrollRunController extends Controller
@@ -75,5 +77,21 @@ class PayrollRunController extends Controller
         Gate::authorize('lock', $run);
 
         return new PayrollRunResource($service->lock($run, $request->user())->load('period'));
+    }
+
+    /** LOCKED → PUBLISHED; slip PDF & notifikasi dibuat di queue. */
+    public function publish(Request $request, PayrollRun $run, PayrollRunService $service): PayrollRunResource
+    {
+        Gate::authorize('publish', $run);
+
+        return new PayrollRunResource($service->publish($run, $request->user())->load('period'));
+    }
+
+    public function export(Request $request, PayrollRun $run, ExportPayrollRun $export): StreamedResponse
+    {
+        Gate::authorize('export', $run);
+        $request->validate(['format' => ['required', 'in:xlsx,bank_csv']]);
+
+        return $export->handle($run, $request->query('format'), $request->user());
     }
 }

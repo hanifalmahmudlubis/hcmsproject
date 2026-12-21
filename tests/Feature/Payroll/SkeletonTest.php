@@ -14,49 +14,10 @@ use App\Domain\Payroll\Models\TaxProgressiveRate;
 use App\Domain\Payroll\Models\TaxTerRate;
 use Database\Seeders\PayrollComponentSeeder;
 use Illuminate\Database\QueryException;
-use Laravel\Sanctum\Sanctum;
-
-// Tahap 8 (slip & laporan) masih stub; halaman lain diuji di PayrollWebTest.
-dataset('payroll pages', [
-    ['/payroll/reports', 'payroll_approver'],
-]);
-
-it('shows payroll admin pages to the right role', function (string $uri, string $role) {
-    $this->actingAs(userWithRole($role))->get($uri)->assertOk();
-})->with('payroll pages');
-
-it('forbids payroll admin pages for a plain employee', function (string $uri) {
-    $this->actingAs(userWithRole())->get($uri)->assertForbidden();
-})->with('payroll pages');
 
 it('keeps super admin out of payroll (separation of duties)', function () {
     $this->actingAs(userWithRole('super_admin'))->get(route('payroll.runs.index'))->assertForbidden();
 });
-
-it('shows own payslip pages to any employee', function (string $uri) {
-    $this->actingAs(userWithRole())->get($uri)->assertOk();
-})->with(['/payslips', '/payslips/abc']);
-
-// Publish/export = Tahap 8 (masih 501); endpoint lain diuji di PayrollApiTest.
-dataset('payroll api', [
-    ['post', '/payroll/runs/abc/publish', 'payroll_approver'],
-    ['get', '/payroll/runs/abc/export', 'payroll_approver'],
-]);
-
-it('returns 501 for authorized payroll api stubs', function (string $method, string $uri, string $role) {
-    Sanctum::actingAs(userWithRole($role));
-    $this->json($method, '/api/v1'.$uri)->assertStatus(501)->assertJsonPath('error.code', 'NOT_IMPLEMENTED');
-})->with('payroll api');
-
-it('forbids payroll api stubs without permission', function (string $method, string $uri) {
-    Sanctum::actingAs(userWithRole('super_admin'));
-    $this->json($method, '/api/v1'.$uri)->assertForbidden();
-})->with('payroll api');
-
-it('returns 501 for own payslip api stubs', function (string $uri) {
-    Sanctum::actingAs(userWithRole());
-    $this->getJson('/api/v1'.$uri)->assertStatus(501)->assertJsonPath('error.code', 'NOT_IMPLEMENTED');
-})->with(['/payslips', '/payslips/abc/download']);
 
 it('creates every payroll model via factories', function () {
     foreach ([PayrollComponent::class, PayrollSetting::class, TaxTerRate::class, TaxProgressiveRate::class, PtkpAmount::class,

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Web;
 
+use App\Domain\Payroll\Actions\ExportPayrollRun;
 use App\Domain\Payroll\Actions\ListPayrollItems;
 use App\Domain\Payroll\Actions\QueuePayrollCalculation;
 use App\Domain\Payroll\Actions\SummarizePayrollRun;
@@ -21,6 +22,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
+use Symfony\Component\HttpFoundation\Response;
 
 /** Periode & run payroll (docs/10 PY1–PY2). Aturan state ada di PayrollRunService. */
 class PayrollRunController extends Controller
@@ -100,6 +102,26 @@ class PayrollRunController extends Controller
         Gate::authorize('lock', $run);
 
         return $this->attempt(fn () => $service->lock($run, $request->user()), __('Run dikunci.'));
+    }
+
+    public function publish(Request $request, PayrollRun $run, PayrollRunService $service): RedirectResponse
+    {
+        Gate::authorize('publish', $run);
+
+        return $this->attempt(fn () => $service->publish($run, $request->user()), __('Run dipublikasi. Slip gaji sedang dibuat dan dikirim ke karyawan.'));
+    }
+
+    /** Rekap/transfer bank/laporan BPJS & PPh 21 (CSV). */
+    public function export(Request $request, PayrollRun $run, ExportPayrollRun $export): Response
+    {
+        Gate::authorize('export', $run);
+        $request->validate(['format' => ['required', 'in:'.implode(',', ExportPayrollRun::FORMATS)]]);
+
+        try {
+            return $export->handle($run, $request->query('format'), $request->user());
+        } catch (DomainError $e) {
+            return back()->withErrors(['run' => $e->getMessage()]);
+        }
     }
 
     /** Rincian satu karyawan: komponen + input snapshot ("kenapa angkanya segini"). */

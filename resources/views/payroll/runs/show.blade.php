@@ -83,7 +83,19 @@
                         </div>
                     @endcan
                 @endif
+                @if ($status === 'LOCKED')
+                    @can('publish', $run)
+                        <form method="POST" action="{{ route('payroll.runs.publish', $run) }}" x-data="{ busy: false }"
+                            x-on:submit="if (! confirm(@js(__('Publikasikan slip gaji ke seluruh karyawan run ini?')))) { $event.preventDefault(); return; } busy = true">
+                            @csrf
+                            <x-ui.button class="w-full" x-bind:disabled="busy">{{ __('Publikasikan slip gaji') }}</x-ui.button>
+                        </form>
+                    @endcan
+                @endif
                 @if ($run->status->isImmutable())
+                    @can('export', $run)
+                        <x-ui.button variant="secondary" class="w-full" :href="route('payroll.reports.index')">{{ __('Laporan & export') }}</x-ui.button>
+                    @endcan
                     <p class="text-sm text-gray-600">{{ __('Run sudah dikunci. Koreksi lewat adjustment periode berikutnya.') }}</p>
                 @endif
             </div>

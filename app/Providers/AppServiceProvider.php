@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Models\User;
 use App\Support\CompanySettings;
 use App\Support\Database\EnableRowLevelSecurity;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -11,10 +12,13 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Events\MigrationsEnded;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
+use Laravel\Sanctum\PersonalAccessToken;
+use Laravel\Sanctum\Sanctum;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -29,6 +33,12 @@ class AppServiceProvider extends ServiceProvider
         Model::preventSilentlyDiscardingAttributes(! $this->app->isProduction());
 
         Event::listen(MigrationsEnded::class, EnableRowLevelSecurity::class);
+
+        // User nonaktif tidak bisa memakai token lama (selain token juga dihapus saat dinonaktifkan).
+        Sanctum::authenticateAccessTokensUsing(fn (PersonalAccessToken $token, bool $isValid) => $isValid && $token->tokenable?->is_active);
+
+        // Scramble /docs/api: env local terbuka (default paket); selain itu hanya system.configure.
+        Gate::define('viewApiDocs', fn (?User $user = null) => (bool) $user?->can('system.configure'));
 
         Password::defaults(fn () => $this->app->isProduction()
             ? Password::min(10)->letters()->numbers()->uncompromised()
