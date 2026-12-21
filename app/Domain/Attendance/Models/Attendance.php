@@ -66,6 +66,17 @@ class Attendance extends Model
         return $this->belongsTo(WorkLocation::class);
     }
 
+    /** Zona tampilan: lokasi absen → lokasi karyawan → default (rules/attendance.md: tanggal menurut lokasi kerja). */
+    public function displayTimezone(): string
+    {
+        return $this->workLocation?->timezone ?? self::timezoneFor($this->employee);
+    }
+
+    public static function timezoneFor(?Employee $employee): string
+    {
+        return $employee?->workLocation?->timezone ?? config('hcms.display_timezone');
+    }
+
     /** @return HasMany<AttendanceCorrection, $this> */
     public function corrections(): HasMany
     {

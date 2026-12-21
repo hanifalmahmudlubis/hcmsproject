@@ -20,7 +20,8 @@ class AttendancePolicy
 
     public function view(User $user, Attendance $model): bool
     {
-        return $user->employee?->id === $model->employee_id || $user->can('attendance.manage');
+        // Selain pemilik: attendance.view + karyawan dalam Employee::visibleTo (dicek di controller → 404).
+        return $user->employee?->id === $model->employee_id || $user->can('attendance.view');
     }
 
     public function create(User $user): bool

@@ -51,7 +51,7 @@ return [
         'employee' => ['label' => 'Karyawan', 'status' => 'done', 'stage' => 2],
         'organization' => ['label' => 'Organisasi', 'status' => 'done', 'stage' => 2],
         'approval' => ['label' => 'Persetujuan', 'status' => 'done', 'stage' => 3],
-        'attendance' => ['label' => 'Absensi', 'status' => 'skeleton', 'stage' => 4],
+        'attendance' => ['label' => 'Absensi', 'status' => 'done', 'stage' => 4],
         'leave' => ['label' => 'Cuti', 'status' => 'skeleton', 'stage' => 5],
         'permission' => ['label' => 'Izin', 'status' => 'skeleton', 'stage' => 5],
         'overtime' => ['label' => 'Lembur', 'status' => 'skeleton', 'stage' => 6],

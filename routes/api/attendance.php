@@ -1,23 +1,27 @@
 <?php
 
-use App\Http\Controllers\NotImplementedController;
+use App\Http\Controllers\Api\V1\AttendanceController;
+use App\Http\Controllers\Api\V1\AttendanceCorrectionController;
+use App\Http\Controllers\Api\V1\AttendanceMasterController;
 use Illuminate\Support\Facades\Route;
 
-// Attendance — docs/08 §3 (Tahap 1: stub 501).
-// Absen & koreksi milik sendiri: tanpa permission; scope employee_id lewat Policy di Tahap 4.
-Route::post('/attendance/check-in', NotImplementedController::class)->defaults('feature', 'attendance')->name('attendance.check-in');
-Route::post('/attendance/check-out', NotImplementedController::class)->defaults('feature', 'attendance')->name('attendance.check-out');
-Route::get('/attendance/today', NotImplementedController::class)->defaults('feature', 'attendance')->name('attendance.today');
-Route::get('/attendance/summary', NotImplementedController::class)->defaults('feature', 'attendance')->middleware('can:attendance.view')->name('attendance.summary');
-Route::get('/attendance', NotImplementedController::class)->defaults('feature', 'attendance')->name('attendance.index');
-Route::post('/attendance-corrections', NotImplementedController::class)->defaults('feature', 'attendance')->name('attendance-corrections.store');
+// Attendance — docs/08 §3. Absen & koreksi milik sendiri: tanpa permission (pemilik = user->employee);
+// data karyawan lain: attendance.view + Employee::visibleTo di controller (404 di luar scope).
+Route::post('/attendance/check-in', [AttendanceController::class, 'checkIn'])->name('attendance.check-in');
+Route::post('/attendance/check-out', [AttendanceController::class, 'checkOut'])->name('attendance.check-out');
+Route::get('/attendance/today', [AttendanceController::class, 'today'])->name('attendance.today');
+Route::get('/attendance/summary', [AttendanceController::class, 'summary'])->middleware('can:attendance.view')->name('attendance.summary');
+Route::get('/attendance', [AttendanceController::class, 'index'])->name('attendance.index');
+Route::post('/attendance-corrections', [AttendanceCorrectionController::class, 'store'])->name('attendance-corrections.store');
 // Kalender libur dibaca semua karyawan (hitung hari kerja di form cuti); hanya HR yang menulis.
-Route::get('/holidays', NotImplementedController::class)->defaults('feature', 'attendance')->name('holidays.index');
-Route::post('/holidays', NotImplementedController::class)->defaults('feature', 'attendance')->middleware('can:attendance.manage')->name('holidays.store');
+Route::get('/holidays', [AttendanceMasterController::class, 'holidayIndex'])->name('holidays.index');
+Route::post('/holidays', [AttendanceMasterController::class, 'holidayStore'])->middleware('can:attendance.manage')->name('holidays.store');
 // Master lokasi & jadwal: belum ada di docs/08, ditambahkan untuk halaman master (docs/10 HR3).
-Route::get('/work-locations', NotImplementedController::class)->defaults('feature', 'attendance')->middleware('can:attendance.manage')->name('work-locations.index');
-Route::post('/work-locations', NotImplementedController::class)->defaults('feature', 'attendance')->middleware('can:attendance.manage')->name('work-locations.store');
-Route::patch('/work-locations/{workLocation}', NotImplementedController::class)->defaults('feature', 'attendance')->middleware('can:attendance.manage')->name('work-locations.update');
-Route::get('/work-schedules', NotImplementedController::class)->defaults('feature', 'attendance')->middleware('can:attendance.manage')->name('work-schedules.index');
-Route::post('/work-schedules', NotImplementedController::class)->defaults('feature', 'attendance')->middleware('can:attendance.manage')->name('work-schedules.store');
-Route::patch('/work-schedules/{workSchedule}', NotImplementedController::class)->defaults('feature', 'attendance')->middleware('can:attendance.manage')->name('work-schedules.update');
+Route::middleware('can:attendance.manage')->controller(AttendanceMasterController::class)->group(function () {
+    Route::get('/work-locations', 'locationIndex')->name('work-locations.index');
+    Route::post('/work-locations', 'locationStore')->name('work-locations.store');
+    Route::patch('/work-locations/{workLocation}', 'locationUpdate')->name('work-locations.update');
+    Route::get('/work-schedules', 'scheduleIndex')->name('work-schedules.index');
+    Route::post('/work-schedules', 'scheduleStore')->name('work-schedules.store');
+    Route::patch('/work-schedules/{workSchedule}', 'scheduleUpdate')->name('work-schedules.update');
+});
