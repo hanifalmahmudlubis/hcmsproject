@@ -244,7 +244,7 @@ Legenda: ⬜ belum · 🟦 kerangka (Tahap 1) · 🟨 sedang dikerjakan · ✅ s
 
 | Modul | Tahap | Status |
 |---|---|---|
-| Fondasi (auth, layout, CI) | 0 | ⬜ |
+| Fondasi (auth, layout, CI) | 0 | ✅ |
 | Kerangka semua modul | 1 | ⬜ |
 | Employee | 2 | ⬜ |
 | Organization & BOD | 2 | ⬜ |

@@ -1,0 +1,13 @@
+# Aktif setelah: composer require --dev larastan/larastan:^3.0
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: 6
+    paths:
+        - app
+        - config
+        - database
+        - routes
+    excludePaths:
+        - database/migrations/*_create_permission_tables.php

@@ -10,6 +10,19 @@ Nama perusahaan, logo, dan aturan payroll **disimpan sebagai konfigurasi**, buka
 - **Supabase** — PostgreSQL 15+ (database) + Storage (dokumen, foto absen) via S3-compatible API
 - Web saja (responsive, bisa dibuka dari HP untuk absen)
 
+## Setup lokal
+```bash
+cp .env.example .env            # isi DB_* (Postgres lokal atau Supabase dev)
+composer install
+composer require --dev larastan/larastan:^3.0   # sekali saja, lalu commit composer.json/lock
+php artisan key:generate
+php artisan migrate --seed      # user demo: <role>@demo.test / password123 (mis. hr.admin@demo.test)
+npm install && npm run build
+php artisan serve
+./vendor/bin/pest               # test (DB: hcms_test)
+```
+> Adapter Supabase Storage (`league/flysystem-aws-s3-v3`) dipasang saat Tahap 4.
+
 ## Daftar dokumen
 | # | Dokumen | Isi |
 |---|---|---|

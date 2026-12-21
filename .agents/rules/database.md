@@ -2,7 +2,7 @@
 
 ## Migration
 - Semua perubahan skema via migration Laravel. Jangan ubah skema dari dashboard Supabase.
-- Setiap `Schema::create(...)` WAJIB diikuti `DB::statement('ALTER TABLE <t> ENABLE ROW LEVEL SECURITY');`.
+- RLS diaktifkan **otomatis** untuk semua tabel `public` setelah `migrate` (listener `App\Support\Database\EnableRowLevelSecurity`). Jangan mematikan listener ini; test `DatabaseSecurityTest` (TC-SEC-02) wajib tetap hijau.
 - Uang `bigInteger`; persen `decimal(7,4)`; timestamp `timestampTz`; tanggal bisnis `date`.
 - Status: `string` + CHECK constraint (bukan Postgres ENUM).
 - FK selalu ber-index; definisikan `onDelete` secara sadar (umumnya `restrict` untuk transaksi).

@@ -38,7 +38,7 @@ composer install && npm install
 php artisan migrate --seed          # DB lokal / Supabase dev — JANGAN produksi
 php artisan test --parallel         # atau: ./vendor/bin/pest
 ./vendor/bin/pint                   # format
-./vendor/bin/phpstan analyse        # Larastan
+./vendor/bin/phpstan analyse        # Larastan (pasang dulu: composer require --dev larastan/larastan:^3.0)
 npm run dev                         # aset Vite
 ```
 
@@ -55,7 +55,7 @@ npm run dev                         # aset Vite
 - ❌ `migrate:fresh`, `db:wipe`, `DROP`, `TRUNCATE`, update massal tanpa izin eksplisit.
 - ❌ Commit `.env`, kunci, token, dump DB, atau data karyawan asli. Data contoh = sintetis.
 - ❌ Menaruh Supabase `anon`/`service_role` key di frontend/Blade/JS.
-- ❌ Membuat tabel tanpa `ENABLE ROW LEVEL SECURITY`.
+- ❌ Mematikan/mem-bypass listener RLS otomatis (`EnableRowLevelSecurity`) — semua tabel `public` wajib RLS enabled.
 - ❌ `float` untuk uang. `eval`/formula string untuk payroll.
 - ❌ Query bisnis di controller, Blade, atau Livewire view — gunakan Action/Service.
 - ❌ Endpoint/aksi tanpa Policy/authorization + scope data.
