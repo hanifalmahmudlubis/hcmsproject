@@ -245,23 +245,35 @@ Legenda: ⬜ belum · 🟦 kerangka (Tahap 1) · 🟨 sedang dikerjakan · ✅ s
 | Modul | Tahap | Status |
 |---|---|---|
 | Fondasi (auth, layout, CI) | 0 | ✅ |
-| Kerangka semua modul | 1 | ⬜ |
-| Employee | 2 | ⬜ |
-| Organization & BOD | 2 | ⬜ |
-| Approval Engine | 3 | ⬜ |
-| Attendance | 4 | ⬜ |
-| Leave | 5 | ⬜ |
-| Permission | 5 | ⬜ |
-| Overtime | 6 | ⬜ |
-| Payroll (hitung) | 7 | ⬜ |
-| Payroll (slip, export) & API | 8 | ⬜ |
-| Business Trip | 9 | ⬜ |
-| Performance | 10 | ⬜ |
-| Document | 11 | ⬜ |
-| Announcement | 11 | ⬜ |
-| Recruitment | 12 | ⬜ |
-| Training | 12 | ⬜ |
+| Kerangka semua modul | 1 | ✅ |
+| Employee | 2 | 🟦 |
+| Organization & BOD | 2 | 🟦 |
+| Approval Engine | 3 | 🟦 |
+| Attendance | 4 | 🟦 |
+| Leave | 5 | 🟦 |
+| Permission | 5 | 🟦 |
+| Overtime | 6 | 🟦 |
+| Payroll (hitung) | 7 | 🟦 |
+| Payroll (slip, export) & API | 8 | 🟦 |
+| Business Trip | 9 | 🟦 |
+| Performance | 10 | 🟦 |
+| Document | 11 | 🟦 |
+| Announcement | 11 | 🟦 |
+| Recruitment | 12 | 🟦 |
+| Training | 12 | 🟦 |
 | Hardening & rilis | 13 | ⬜ |
+
+### Catatan Tahap 1 (keputusan & penyimpangan dari docs, perlu diputuskan sebelum tahap terkait)
+- **Perjalanan dinas (Tahap 9):** ambang approval docs/02 FR-BT-03 vs docs/04 §8 berbeda; seeder sementara ikut docs/04.
+- **Approval (Tahap 3):** kondisi lembur "libur ATAU > 3 jam" butuh operator OR (`{"any":[...]}` diseed, `TODO(verify)`); approver akhir MPP sementara role `bod`.
+- **Izin (Tahap 5):** belum ada permission `permission.*` di Rbac; HR monitoring izin sementara belum ada (policy owner-only). Usulan: pakai `leave.view/manage`.
+- **Absensi:** tabel `attendances` + `work_location_id`, `check_in/out_distance_m`; status lokasi tambah `LOW_ACCURACY`; `GET /holidays` dibuka untuk semua karyawan; API `/work-locations`, `/work-schedules` ditambahkan (belum ada di docs/08).
+- **Payroll:** kode komponen employer (BPJS_KES_C, JHT_C, JP_C, JKK_C, JKM_C) & `is_taxable` potongan `TODO(verify)`; komponen ADJ bertanda +/−; adjustment pakai `payroll.configure` (web & API); tipe hari lembur hanya WORKDAY/REST_DAY (pola 6 hari diputuskan Tahap 7).
+- **Rekrutmen:** halaman karir `/careers` dan API `/api/v1/public/jobs*` publik (apply: limiter `public-apply` 5/jam/IP).
+- **Dokumen (Tahap 11):** FK `employee_assignments.sk_document_id → documents` ditambahkan via migration baru.
+- **Sistem:** `GET/DELETE /integration-tokens` belum ada di docs/08; `/audit-logs` ditambahkan.
+- Nama tabel mengikuti docs/07 (`documents`, `training_participants`, `payroll_items`), bukan nama di brief.
+
 
 ## 5. Aturan transisi antar tahap
 1. Semua centang tahap selesai, test hijau di CI, dan demo singkat berjalan.

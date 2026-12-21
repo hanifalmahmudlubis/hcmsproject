@@ -1,0 +1,60 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Domain\Recruitment\Models;
+
+use App\Domain\Organization\Models\OrgUnit;
+use App\Domain\Organization\Models\Position;
+use App\Domain\Recruitment\Enums\RequisitionStatus;
+use App\Models\Concerns\HasPublicId;
+use App\Models\User;
+use Database\Factories\Recruitment\JobRequisitionFactory;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+#[UseFactory(JobRequisitionFactory::class)]
+class JobRequisition extends Model
+{
+    /** @use HasFactory<JobRequisitionFactory> */
+    use HasFactory, HasPublicId;
+
+    protected $fillable = ['org_unit_id', 'position_id', 'quantity', 'reason', 'status', 'requested_by'];
+
+    protected $hidden = ['id'];
+
+    protected function casts(): array
+    {
+        return [
+            'status' => RequisitionStatus::class,
+            'quantity' => 'integer',
+        ];
+    }
+
+    /** @return BelongsTo<OrgUnit, $this> */
+    public function orgUnit(): BelongsTo
+    {
+        return $this->belongsTo(OrgUnit::class);
+    }
+
+    /** @return BelongsTo<Position, $this> */
+    public function position(): BelongsTo
+    {
+        return $this->belongsTo(Position::class);
+    }
+
+    /** @return BelongsTo<User, $this> */
+    public function requester(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'requested_by');
+    }
+
+    /** @return HasMany<JobPosting, $this> */
+    public function postings(): HasMany
+    {
+        return $this->hasMany(JobPosting::class, 'requisition_id');
+    }
+}

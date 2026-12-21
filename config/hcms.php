@@ -79,7 +79,7 @@ return [
         ['label' => 'Tim Saya', 'route' => 'team.index', 'icon' => 'user-group', 'can' => 'team.view'],
         ['label' => 'Admin SDM', 'icon' => 'users', 'any' => ['employee.view', 'org.manage', 'attendance.manage', 'leave.manage', 'recruitment.manage', 'training.manage', 'announcement.manage'], 'children' => [
             ['label' => 'Karyawan', 'route' => 'employees.index', 'can' => 'employee.view', 'feature' => 'employee'],
-            ['label' => 'Organisasi & Jabatan', 'route' => 'org-units.index', 'can' => 'org.manage', 'feature' => 'organization'],
+            ['label' => 'Organisasi & Jabatan', 'route' => 'org-units.index', 'can' => 'org.view', 'feature' => 'organization'],
             ['label' => 'Lokasi, Jadwal & Libur', 'route' => 'work-locations.index', 'can' => 'attendance.manage', 'feature' => 'attendance'],
             ['label' => 'Jenis & Saldo Cuti', 'route' => 'leave-types.index', 'can' => 'leave.manage', 'feature' => 'leave'],
             ['label' => 'Rekrutmen', 'route' => 'job-postings.index', 'can' => 'recruitment.manage', 'feature' => 'recruitment'],
@@ -89,7 +89,7 @@ return [
         ['label' => 'Payroll', 'icon' => 'calculator', 'can' => 'payroll.view', 'feature' => 'payroll', 'children' => [
             ['label' => 'Periode & Run', 'route' => 'payroll.runs.index', 'can' => 'payroll.view'],
             ['label' => 'Komponen & Tarif', 'route' => 'payroll.components.index', 'can' => 'payroll.configure'],
-            ['label' => 'Adjustment & Pinjaman', 'route' => 'payroll.adjustments.index', 'can' => 'payroll.manage'],
+            ['label' => 'Adjustment & Pinjaman', 'route' => 'payroll.adjustments.index', 'can' => 'payroll.configure'],
             ['label' => 'Laporan & Export', 'route' => 'payroll.reports.index', 'can' => 'payroll.export'],
         ]],
         ['label' => 'Pengaturan Sistem', 'icon' => 'cog', 'any' => ['system.configure', 'approval.flow.manage', 'audit.view'], 'feature' => 'system', 'children' => [

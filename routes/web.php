@@ -12,6 +12,10 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'store'])->middleware('throttle:login')->name('login.store');
 });
 
+// Halaman karir publik (tanpa login) — kerangka Tahap 1, diisi di Tahap 12.
+Route::view('/careers', 'careers.stub')->name('careers.index');
+Route::view('/careers/{jobPosting}', 'careers.stub')->name('careers.show');
+
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
