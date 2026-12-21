@@ -17,8 +17,10 @@ use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Struktur demo BOD → BOD-4 + 50 karyawan sintetis (docs/03 §4). HANYA local/staging.
- * Satu jabatan Asman sengaja kosong untuk memperlihatkan resolver naik level.
+ * Struktur demo BOD → BOD-4 + TEPAT 20 karyawan sintetis, semuanya punya akun login (docs/03 §4). HANYA local/staging.
+ * Satu jabatan Asman (Produksi) sengaja kosong untuk memperlihatkan resolver naik level.
+ * Akun: user demo (bod@, manager@, employee@, hr.admin@, payroll.officer@, payroll.approver@ — lihat DemoUserSeeder) dihubungkan;
+ * karyawan lain mendapat karyawanNN@demo.test / password123 (BOD → bod, BOD-1..4 → manager, staf → employee; selalu plus employee).
  * Harus jalan setelah DemoUserSeeder: user demo dihubungkan ke karyawan.
  */
 class DemoOrganizationSeeder extends Seeder
@@ -60,34 +62,27 @@ class DemoOrganizationSeeder extends Seeder
                 [$dirUnit, $dir] = $this->structural($dirutUnit, $dirut, "DIR-$dirCode", "Direktorat $dirName", 'Direktorat', "Direktur $dirName", 0);
                 $this->fill($dir, $dirCode === 'PROD' ? 'bod' : null);
 
-                foreach ([1, 2] as $d) {
-                    [$divUnit, $gm] = $this->structural($dirUnit, $dir, "DIV-$dirCode$d", "Divisi $dirName $d", 'Divisi', "GM $dirName $d", 1);
-                    $this->fill($gm);
-                    [$depUnit, $mgr] = $this->structural($divUnit, $gm, "DEP-$dirCode$d", "Departemen $dirName $d", 'Departemen', "Manager $dirName $d", 2);
-                    $this->fill($mgr, $dirCode === 'PROD' && $d === 1 ? 'manager' : null);
-                    [$bagUnit, $asman] = $this->structural($depUnit, $mgr, "BAG-$dirCode$d", "Bagian $dirName $d", 'Bagian', "Asisten Manager $dirName $d", 3);
-                    if (! ($dirCode === 'PROD' && $d === 2)) {
-                        $this->fill($asman); // PROD2: Asman kosong (demo resolver naik level)
-                    }
-                    [$seksiUnit, $kasi] = $this->structural($bagUnit, $asman, "SKS-$dirCode$d", "Seksi $dirName $d", 'Seksi', "Kepala Seksi $dirName $d", 4);
-                    $this->fill($kasi);
-
-                    foreach ([1, 2] as $s) {
-                        $staf = Position::query()->create(['org_unit_id' => $seksiUnit->id, 'parent_position_id' => $kasi->id,
-                            'grade_id' => $this->grades[5]->id, 'code' => "STF-$dirCode$d$s", 'name' => "Staf $dirName $d.$s", 'is_structural' => false, 'overtime_eligible' => true]);
-                        foreach (range(1, 4) as $_) {
-                            $this->fill($staf);
-                        }
-                    }
+                [$divUnit, $gm] = $this->structural($dirUnit, $dir, "DIV-$dirCode", "Divisi $dirName", 'Divisi', "GM $dirName", 1);
+                $this->fill($gm);
+                [$depUnit, $mgr] = $this->structural($divUnit, $gm, "DEP-$dirCode", "Departemen $dirName", 'Departemen', "Manager $dirName", 2);
+                $this->fill($mgr, $dirCode === 'PROD' ? 'manager' : null);
+                [$bagUnit, $asman] = $this->structural($depUnit, $mgr, "BAG-$dirCode", "Bagian $dirName", 'Bagian', "Asisten Manager $dirName", 3);
+                if ($dirCode !== 'PROD') {
+                    $this->fill($asman); // Asman Produksi sengaja kosong (demo resolver naik level)
                 }
-            }
+                [$seksiUnit, $kasi] = $this->structural($bagUnit, $asman, "SKS-$dirCode", "Seksi $dirName", 'Seksi', "Kepala Seksi $dirName", 4);
+                $this->fill($kasi);
 
-            // Sisa user demo (employee, HR, payroll, dst.) menjadi staf di Direktorat Keuangan & SDM.
-            $hrStaf = Position::query()->where('code', 'STF-KSDM11')->firstOrFail();
-            $prodStaf = Position::query()->where('code', 'STF-PROD11')->firstOrFail();
-            $this->fill($prodStaf, 'employee');
-            foreach (['hr_admin', 'payroll_officer', 'payroll_approver'] as $role) {
-                $this->fill($hrStaf, $role);
+                $staf = [];
+                foreach ([1, 2] as $s) {
+                    $staf[$s] = Position::query()->create(['org_unit_id' => $seksiUnit->id, 'parent_position_id' => $kasi->id,
+                        'grade_id' => $this->grades[5]->id, 'code' => "STF-$dirCode$s", 'name' => "Staf $dirName $s", 'is_structural' => false, 'overtime_eligible' => true]);
+                }
+                // 5 staf per direktorat: user demo berperan lebih dulu, sisanya generik.
+                $roles = $dirCode === 'PROD' ? ['employee', null, null, null, null] : ['hr_admin', 'payroll_officer', 'payroll_approver', null, null];
+                foreach ($roles as $i => $role) {
+                    $this->fill($staf[$i < 3 ? 1 : 2], $role);
+                }
             }
         });
     }
@@ -108,11 +103,12 @@ class DemoOrganizationSeeder extends Seeder
     {
         $user = $demoRole ? User::query()->where('email', str_replace('_', '.', $demoRole).'@demo.test')->first() : null;
         $this->seq++;
+        $user ??= $this->createUser($position);
 
         $employee = Employee::factory()->create([
             'employee_number' => sprintf('DEMO%04d', $this->seq),
-            'full_name' => $user?->name ?? fake('id_ID')->name(),
-            'user_id' => $user?->id,
+            'full_name' => $user->name,
+            'user_id' => $user->id,
             'join_date' => self::FROM,
             'work_location_id' => $this->location->id,
             'work_schedule_id' => $this->schedule->id,
@@ -123,5 +119,18 @@ class DemoOrganizationSeeder extends Seeder
             'basic_salary' => self::PAY[$position->bod_level?->value ?? 5][1]]);
 
         return $employee;
+    }
+
+    private function createUser(Position $position): User
+    {
+        $user = User::query()->create(['name' => fake('id_ID')->name(), 'email' => sprintf('karyawan%02d@demo.test', $this->seq), 'password' => 'password123']);
+        $role = match (true) {
+            $position->bod_level === null => null,
+            $position->bod_level->value === 0 => 'bod',
+            default => 'manager',
+        };
+        $user->syncRoles(array_values(array_filter(['employee', $role])));
+
+        return $user;
     }
 }

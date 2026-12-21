@@ -13,8 +13,9 @@ beforeEach(function () {
     $this->resolver = app(SupervisorResolver::class);
 });
 
-it('seeds at least 50 employees across BOD to BOD-4', function () {
-    expect(Employee::count())->toBeGreaterThanOrEqual(50)
+it('seeds exactly 20 employees, all with accounts, across BOD to BOD-4', function () {
+    expect(Employee::count())->toBe(20)
+        ->and(Employee::whereNull('user_id')->count())->toBe(0)
         ->and(Position::whereNotNull('bod_level')->distinct()->pluck('bod_level')->map->value->sort()->values()->all())
         ->toBe([0, 1, 2, 3, 4]);
 });
@@ -37,9 +38,9 @@ it('gives every non-top employee a superior one step up the chain', function () 
     });
 });
 
-it('skips the vacant Asman position for the PROD2 section head', function () {
-    $kasi = Position::where('code', 'P-SKS-PROD2')->first()->assignments()->first()->employee;
-    expect($this->resolver->primaryPosition($this->resolver->atasanLangsung($kasi))->code)->toBe('P-DEP-PROD2');
+it('skips the vacant Asman position for the PROD section head', function () {
+    $kasi = Position::where('code', 'P-SKS-PROD')->first()->assignments()->first()->employee;
+    expect($this->resolver->primaryPosition($this->resolver->atasanLangsung($kasi))->code)->toBe('P-DEP-PROD');
 });
 
 it('links demo users to employees and is idempotent', function () {

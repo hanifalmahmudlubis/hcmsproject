@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
             ApprovalFlowSeeder::class,
             DemoUserSeeder::class,
             DemoOrganizationSeeder::class,
+            DemoActivitySeeder::class,
         ], 'class_exists')));
     }
 }

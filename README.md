@@ -16,7 +16,7 @@ cp .env.example .env            # isi DB_* (Postgres lokal atau Supabase dev)
 composer install
 composer require --dev larastan/larastan:^3.0   # sekali saja, lalu commit composer.json/lock
 php artisan key:generate
-php artisan migrate --seed      # user demo: <role>@demo.test / password123 (mis. hr.admin@demo.test)
+php artisan migrate --seed      # data demo lokal/staging (lihat "Akun demo" di bawah)
 npm install && npm run build
 php artisan serve
 ./vendor/bin/pest               # test (DB: hcms_test)
@@ -50,3 +50,10 @@ php artisan serve
 
 ## Status
 Dokumen versi **0.1 (draft)** — 21 Desember 2026. Semua angka regulasi (BPJS, PPh 21, UMK, lembur) adalah **referensi yang wajib diverifikasi ulang** ke regulasi terbaru/HR legal sebelum dipakai produksi.
+
+## Akun demo (hanya local/staging; password semua: `password123`)
+20 karyawan sintetis, semuanya punya akun login. Akun role: `bod@` (Direktur Produksi), `manager@` (Manager Produksi),
+`employee@` (Staf Produksi), `hr.admin@`, `payroll.officer@`, `payroll.approver@` (Staf Keuangan & SDM) — semua `@demo.test`.
+Karyawan lain: `karyawan01@demo.test` … (BOD → role `bod`, BOD-1..4 → `manager`, staf → `employee`; semua plus `employee`).
+Akun non-karyawan: `super.admin@`, `hr.recruiter@`, `hr.training@`, `finance@` (`@demo.test`).
+Asisten Manager Produksi sengaja kosong (demo resolver atasan naik level). `DemoActivitySeeder` mengisi data contoh tiap modul.
