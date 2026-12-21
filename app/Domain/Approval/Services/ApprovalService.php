@@ -54,6 +54,7 @@ class ApprovalService
                 'submitted_at' => now(),
             ]);
             $this->log($request, $actor, Act::SUBMIT);
+            $this->mirror($request, Status::PENDING);
             $this->advance($request, 0);
 
             return $request;
@@ -101,6 +102,7 @@ class ApprovalService
     {
         return $this->asRequester($request, $actor, [Status::RETURNED], function (ApprovalRequest $locked) use ($actor) {
             $locked->update(['status' => Status::PENDING]);
+            $this->mirror($locked, Status::PENDING);
             $this->log($locked, $actor, Act::RESUBMIT);
             $this->advance($locked, 0);
         });
@@ -116,6 +118,7 @@ class ApprovalService
             $this->log($locked, $actor, Act::CANCEL, $note);
             if ($locked->status === Status::APPROVED) {
                 $locked->update(['status' => Status::CANCEL_PENDING, 'completed_at' => null]);
+                $this->mirror($locked, Status::CANCEL_PENDING);
                 $this->advance($locked, 0);
             } else {
                 $this->finish($locked, Status::CANCELLED);
@@ -281,6 +284,8 @@ class ApprovalService
             'current_step_sequence' => null, 'completed_at' => $status === Status::RETURNED ? null : now(),
         ]);
 
+        // Hook dipanggil SEBELUM status pengajuan dicerminkan: hook masih bisa membaca status lama
+        // (mis. onCancelled membedakan batal dari PENDING vs dari CANCEL_PENDING).
         $approvable = $request->approvable;
         match ($runHook ? $status : null) {
             Status::APPROVED => $approvable->onApproved(),
@@ -288,10 +293,21 @@ class ApprovalService
             Status::CANCELLED => $approvable->onCancelled(),
             default => null,
         };
+        $this->mirror($request, $status);
 
         if ($user = $approvable->requester()->user) {
             $user->notify(new ApprovalNotification($request, 'status'));
         }
+    }
+
+    /** Samakan kolom `status` pengajuan modul (bila ada) dengan status approval — satu sumber kebenaran. */
+    private function mirror(ApprovalRequest $request, Status $status): void
+    {
+        $approvable = $request->approvable()->first();
+        if ($approvable && array_key_exists('status', $approvable->getAttributes())) {
+            $approvable->forceFill(['status' => $status->value])->save();
+        }
+        $request->setRelation('approvable', $approvable);
     }
 
     private function notifyApprovers(ApprovalRequest $request, ?int $userId, ?string $role): void

@@ -37,6 +37,15 @@ return [
         'max_shift_hours' => 20,
     ],
 
+    'leave' => [
+        // FR-LV-03: hak cuti tahunan muncul setelah masa kerja sekian bulan (UU Ketenagakerjaan: 12). TODO(verify) kebijakan perusahaan.
+        'annual_eligibility_months' => (int) env('HCMS_LEAVE_ELIGIBILITY_MONTHS', 12),
+        // Sisa cuti tahunan yang boleh dibawa ke tahun berikutnya (0 = hangus). TODO(verify) kebijakan perusahaan.
+        'carry_over_max_days' => (int) env('HCMS_LEAVE_CARRY_OVER_MAX', 0),
+        // Carry-over hangus setelah tanggal ini di tahun berjalan (MM-DD).
+        'carry_over_expires' => env('HCMS_LEAVE_CARRY_OVER_EXPIRES', '06-30'),
+    ],
+
     'payroll' => [
         // Cut-off data absen/lembur: tanggal mulai (bulan lalu) s/d tanggal akhir (bulan ini).
         'cutoff_start_day' => 21,
@@ -52,8 +61,8 @@ return [
         'organization' => ['label' => 'Organisasi', 'status' => 'done', 'stage' => 2],
         'approval' => ['label' => 'Persetujuan', 'status' => 'done', 'stage' => 3],
         'attendance' => ['label' => 'Absensi', 'status' => 'done', 'stage' => 4],
-        'leave' => ['label' => 'Cuti', 'status' => 'skeleton', 'stage' => 5],
-        'permission' => ['label' => 'Izin', 'status' => 'skeleton', 'stage' => 5],
+        'leave' => ['label' => 'Cuti', 'status' => 'done', 'stage' => 5],
+        'permission' => ['label' => 'Izin', 'status' => 'done', 'stage' => 5],
         'overtime' => ['label' => 'Lembur', 'status' => 'skeleton', 'stage' => 6],
         'payroll' => ['label' => 'Payroll', 'status' => 'skeleton', 'stage' => 7],
         'business_trip' => ['label' => 'Perjalanan Dinas', 'status' => 'skeleton', 'stage' => 9],

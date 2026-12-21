@@ -91,14 +91,8 @@ class AttendanceCorrection extends Model implements Approvable
         $this->update(['attendance_id' => $attendance->id, 'status' => CorrectionStatus::APPROVED]);
     }
 
-    public function onRejected(): void
-    {
-        $this->update(['status' => CorrectionStatus::REJECTED]);
-    }
+    public function onRejected(): void {}
 
     // shortcut: pembatalan koreksi yang sudah APPROVED tidak mengembalikan jam lama (tidak disimpan); HR koreksi manual bila perlu.
-    public function onCancelled(): void
-    {
-        $this->update(['status' => CorrectionStatus::CANCELLED]);
-    }
+    public function onCancelled(): void {}
 }

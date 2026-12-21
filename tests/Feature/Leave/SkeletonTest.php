@@ -7,18 +7,11 @@ use App\Domain\Leave\Policies\LeaveRequestPolicy;
 use Database\Seeders\LeaveTypeSeeder;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Gate;
-use Laravel\Sanctum\Sanctum;
-
-dataset('leave own pages', ['/leave-requests', '/leave-requests/create', '/leave-requests/x', '/leave-balances']);
 
 dataset('leave guarded pages', [
     ['/leave-calendar', 'manager'],
     ['/leave-types', 'hr_admin'],
 ]);
-
-it('opens own leave pages for any employee', function (string $url) {
-    $this->actingAs(userWithRole())->get($url)->assertOk();
-})->with('leave own pages');
 
 it('opens guarded leave pages for an authorized role', function (string $url, string $role) {
     $this->actingAs(userWithRole($role))->get($url)->assertOk();
@@ -27,19 +20,6 @@ it('opens guarded leave pages for an authorized role', function (string $url, st
 it('forbids guarded leave pages for a plain employee', function (string $url) {
     $this->actingAs(userWithRole())->get($url)->assertForbidden();
 })->with('leave guarded pages');
-
-it('returns 501 for leave API to any employee', function (string $method, string $url) {
-    Sanctum::actingAs(userWithRole());
-
-    $this->json($method, $url)->assertStatus(501)->assertJsonPath('error.code', 'NOT_IMPLEMENTED');
-})->with([
-    ['get', '/api/v1/leave-types'],
-    ['get', '/api/v1/leave-balances'],
-    ['get', '/api/v1/leave-requests'],
-    ['post', '/api/v1/leave-requests'],
-    ['get', '/api/v1/leave-requests/x'],
-    ['post', '/api/v1/leave-requests/x/cancel'],
-]);
 
 it('creates leave models from factories', function () {
     expect(LeaveBalance::factory()->create()->exists)->toBeTrue()

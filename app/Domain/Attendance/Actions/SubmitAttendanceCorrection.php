@@ -40,7 +40,7 @@ class SubmitAttendanceCorrection
             Employee::query()->whereKey($employee->id)->lockForUpdate()->first(); // serialisasi cek duplikat
 
             if (AttendanceCorrection::query()->where('employee_id', $employee->id)->where('date', $date)
-                ->where('status', CorrectionStatus::PENDING)->exists()) {
+                ->whereIn('status', [CorrectionStatus::PENDING, CorrectionStatus::RETURNED])->exists()) {
                 throw DomainError::conflict('CORRECTION_ALREADY_PENDING', __('Masih ada koreksi untuk tanggal ini yang menunggu persetujuan.'));
             }
 

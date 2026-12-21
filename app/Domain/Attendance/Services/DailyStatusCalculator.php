@@ -57,8 +57,9 @@ class DailyStatusCalculator
         }
 
         $checkedIn = $attendance?->check_in_at !== null;
-        if (! $checkedIn && PermissionRequest::query()->where('employee_id', $employee->id)
-            ->whereIn('status', self::APPROVED)->whereDate('date', $date)->exists()) {
+        $permitted = PermissionRequest::query()->where('employee_id', $employee->id)
+            ->whereIn('status', self::APPROVED)->whereDate('date', $date)->exists();
+        if (! $checkedIn && $permitted) {
             return [S::IZIN, 0, 0];
         }
 
@@ -68,7 +69,11 @@ class DailyStatusCalculator
         }
 
         if ($checkedIn) {
-            return $this->punctuality($employee, $date, $attendance);
+            [$status, $late, $early] = $this->punctuality($employee, $date, $attendance);
+
+            // FR-PRM-05: izin disetujui → tidak dianggap telat/pulang cepat (menit tetap dicatat).
+            // shortcut: seluruh hari dimaafkan tanpa mencocokkan jam izin; cocokkan rentang jam bila HR butuh.
+            return [$permitted && $status !== S::HADIR ? S::HADIR : $status, $late, $early];
         }
 
         $tz = $employee->workLocation?->timezone ?? config('hcms.display_timezone');

@@ -176,12 +176,12 @@ Halaman stub membaca status ini untuk menampilkan badge. Saat sebuah modul seles
 **Rekomendasi AI:** Sonnet high.
 
 ### Tahap 5 — Cuti & Izin (`FR-LV`, `FR-PRM`)
-- [ ] Jenis cuti, saldo (entitled/used/reserved), akrual & carry-over
-- [ ] Hitung hari kerja (exclude libur)
-- [ ] Pengajuan cuti → flow Atasan → HRD → APPROVED/REJECTED; reserve/potong/kembalikan saldo
-- [ ] Pembatalan; kalender cuti tim
-- [ ] Izin keluar kantor/pribadi/dinas
-- [ ] Status absensi otomatis CUTI/IZIN/SAKIT
+- [x] Jenis cuti, saldo (entitled/used/reserved), akrual & carry-over
+- [x] Hitung hari kerja (exclude libur)
+- [x] Pengajuan cuti → flow Atasan → HRD → APPROVED/REJECTED; reserve/potong/kembalikan saldo
+- [x] Pembatalan; kalender cuti tim
+- [x] Izin keluar kantor/pribadi/dinas
+- [x] Status absensi otomatis CUTI/IZIN/SAKIT
 
 **Exit criteria:** alur cuti di PRD §7 berjalan end-to-end (E2E #2 & #3 di `12-TESTING-QA`); TC-LV-01..02 lulus.
 **Rekomendasi AI:** Sonnet high.
@@ -250,8 +250,8 @@ Legenda: ⬜ belum · 🟦 kerangka (Tahap 1) · 🟨 sedang dikerjakan · ✅ s
 | Organization & BOD | 2 | ✅ |
 | Approval Engine | 3 | ✅ |
 | Attendance | 4 | ✅ |
-| Leave | 5 | 🟦 |
-| Permission | 5 | 🟦 |
+| Leave | 5 | ✅ |
+| Permission | 5 | ✅ |
 | Overtime | 6 | 🟦 |
 | Payroll (hitung) | 7 | 🟦 |
 | Payroll (slip, export) & API | 8 | 🟦 |
@@ -266,7 +266,6 @@ Legenda: ⬜ belum · 🟦 kerangka (Tahap 1) · 🟨 sedang dikerjakan · ✅ s
 ### Catatan Tahap 1 (keputusan & penyimpangan dari docs, perlu diputuskan sebelum tahap terkait)
 - **Perjalanan dinas (Tahap 9):** ambang approval docs/02 FR-BT-03 vs docs/04 §8 berbeda; seeder sementara ikut docs/04.
 - **Approval (Tahap 3):** kondisi lembur "libur ATAU > 3 jam" butuh operator OR (`{"any":[...]}` diseed, `TODO(verify)`); approver akhir MPP sementara role `bod`.
-- **Izin (Tahap 5):** belum ada permission `permission.*` di Rbac; HR monitoring izin sementara belum ada (policy owner-only). Usulan: pakai `leave.view/manage`.
 - **Absensi:** tabel `attendances` + `work_location_id`, `check_in/out_distance_m`; status lokasi tambah `LOW_ACCURACY`; `GET /holidays` dibuka untuk semua karyawan; API `/work-locations`, `/work-schedules` ditambahkan (belum ada di docs/08).
 - **Payroll:** kode komponen employer (BPJS_KES_C, JHT_C, JP_C, JKK_C, JKM_C) & `is_taxable` potongan `TODO(verify)`; komponen ADJ bertanda +/−; adjustment pakai `payroll.configure` (web & API); tipe hari lembur hanya WORKDAY/REST_DAY (pola 6 hari diputuskan Tahap 7).
 - **Rekrutmen:** halaman karir `/careers` dan API `/api/v1/public/jobs*` publik (apply: limiter `public-apply` 5/jam/IP).
@@ -275,6 +274,7 @@ Legenda: ⬜ belum · 🟦 kerangka (Tahap 1) · 🟨 sedang dikerjakan · ✅ s
 - **Tahap 2:** import karyawan sinkron (bukan async/job) — cukup untuk ≤ 5.000 baris; pindah ke queue bila lebih besar. Nonaktif karyawan = status + `end_date` (assignment aktif tidak ditutup otomatis — resolver sudah mengabaikan karyawan non-aktif). FR-EMP-07 (karyawan ajukan perubahan data) belum dibuat.
 - **Tahap 3:** kondisi step mendukung `{"any":[…]}`/`{"all":[…]}` (maks 5 tingkat) di samping operator v1. Pembatalan pengajuan APPROVED → CANCEL_PENDING menjalankan ulang flow. Delegasi dievaluasi saat aksi dan tidak berlaku untuk step ROLE. Idempotensi `step` per nomor step (setelah RETURN→RESUBMIT form lama dengan step sama masih diterima). Eskalasi SLA (scheduler) belum dibuat. Notifikasi hanya in-app.
 - **Tahap 4:** foto absensi di disk private (`HCMS_ATT_PHOTO_DISK`, default `local`; produksi → S3 Supabase setelah adapter dipasang), diakses lewat route ber-otorisasi (bukan signed URL seperti rules/security.md). Export rekap = CSV (bukan .xlsx). Master lokasi/jadwal/libur memakai id integer (belum ada `public_id`). `Idempotency-Key` belum diterapkan. Koreksi RETURNED tetap dianggap pending (pengajuan baru tanggal sama ditolak → batalkan dulu). Pembatalan koreksi APPROVED tidak memulihkan jam lama.
+- **Tahap 5:** status entitas (`leave_requests`, `permission_requests`, `attendance_corrections`, …) dicerminkan otomatis oleh `ApprovalService` (hook `on*` dipanggil sebelum mirror). Hak cuti tahunan penuh begitu masa kerja ≥ `hcms.leave.annual_eligibility_months` (tanpa pro-rata); carry-over default 0 hari, kedaluwarsa 30 Jun (`TODO(verify)` kebijakan perusahaan); rollover via `leave:rollover {tahun}` (terjadwal 1 Jan). Cuti lintas tahun ditolak (ajukan per tahun). Overlap dengan dinas berstatus aktif ditolak. Izin yang disetujui mengubah TELAT/PULANG_CEPAT jadi HADIR untuk seluruh hari (tanpa mencocokkan jam izin). HR memantau izin lewat `leave.view`. FR-PRM-04 (potong tunjangan izin pribadi) ditunda ke Payroll (Tahap 7/8). Notifikasi hanya in-app (email FR-LV-09 belum).
 - Nama tabel mengikuti docs/07 (`documents`, `training_participants`, `payroll_items`), bukan nama di brief.
 
 
