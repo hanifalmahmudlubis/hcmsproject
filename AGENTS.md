@@ -8,9 +8,16 @@ Aturan detail per topik ada di [`.agents/rules/`](.agents/rules/). **Baca file r
 - **Stack:** Laravel 12, PHP 8.3, Blade + Livewire 3 + Tailwind, REST API `/api/v1` (Sanctum), PostgreSQL di **Supabase** (DB + Storage S3). Auth & RBAC di Laravel (bukan Supabase Auth). Test: Pest. Format: Pint. Static analysis: Larastan.
 - **Pemilik:** developer tunggal, berbahasa Indonesia. Jawab dalam Bahasa Indonesia; istilah teknis boleh Inggris.
 
+## 1b. Tahapan kerja (WAJIB)
+Project dikerjakan **bertahap**, bukan sekaligus. Urutan & exit criteria ada di `docs/17-IMPLEMENTATION-STAGES.md`; aturan ringkas di `.agents/rules/stages.md`.
+- Kerjakan **hanya tahap yang sedang berjalan** (lihat papan status §4 dokumen itu). Jika tidak jelas, tanyakan tahap mana.
+- Tahap 1 = kerangka semua fitur (stub 501 + halaman "Dalam pengembangan"), **tanpa logika bisnis dan tanpa data palsu**.
+- Perubahan di luar tahap berjalan → berhenti & laporkan.
+
 ## 2. Sumber kebenaran (baca sesuai kebutuhan, jangan semua)
 | Butuh tahu | Baca |
 |---|---|
+| Urutan kerja & status tahap | `docs/17-IMPLEMENTATION-STAGES.md` |
 | Scope & prioritas | `docs/01-PRD.md` |
 | Aturan bisnis per modul | `docs/02-FUNCTIONAL-REQUIREMENTS.md` |
 | Hierarki BOD & resolver atasan | `docs/03-ORGANIZATION-BOD.md` |
@@ -83,4 +90,5 @@ Ajukan **satu** pertanyaan yang spesifik bila keputusan mengubah hasil secara su
 | `.agents/rules/frontend.md` | Blade, Livewire, Tailwind |
 | `.agents/rules/testing.md` | Menulis test |
 | `.agents/rules/git.md` | Commit, branch, PR |
+| `.agents/rules/stages.md` | Awal setiap sesi / sebelum mulai tahap |
 | `.agents/rules/review-checklist.md` | Sebelum menyatakan selesai |

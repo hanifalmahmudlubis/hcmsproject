@@ -29,10 +29,11 @@ Nama perusahaan, logo, dan aturan payroll **disimpan sebagai konfigurasi**, buka
 | 14 | [Coding Conventions](docs/14-CODING-CONVENTIONS.md) | Standar kode, git flow, Definition of Done |
 | 15 | [Glossary](docs/15-GLOSSARY.md) | Istilah HR & teknis |
 | 16 | [Design System](docs/16-DESIGN-SYSTEM.md) | Warna, tipografi, layout, komponen UI, status badge |
+| 17 | [**Tahapan Implementasi**](docs/17-IMPLEMENTATION-STAGES.md) | Urutan kerja Tahap 0–13, exit criteria, papan status fitur. **Mulai dari sini saat ngoding** |
 | — | [ADR](docs/adr/README.md) | 7 Architecture Decision Records |
 | — | [AGENTS.md](AGENTS.md) | Instruksi utama untuk semua AI coding agent |
 | — | [CLAUDE.md](CLAUDE.md) | Tambahan khusus Claude Code (meng-import AGENTS.md) |
-| — | [.agents/rules/](.agents/rules/) | 11 aturan detail agent: architecture, database, api, security, payroll, approval, attendance, frontend, testing, git, review-checklist |
+| — | [.agents/rules/](.agents/rules/) | 12 aturan detail agent: stages, architecture, database, api, security, payroll, approval, attendance, frontend, testing, git, review-checklist |
 
 ## Status
 Dokumen versi **0.1 (draft)** — 21 Desember 2026. Semua angka regulasi (BPJS, PPh 21, UMK, lembur) adalah **referensi yang wajib diverifikasi ulang** ke regulasi terbaru/HR legal sebelum dipakai produksi.
