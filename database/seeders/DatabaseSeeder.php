@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
             RolePermissionSeeder::class,
             LeaveTypeSeeder::class,
             PayrollComponentSeeder::class,
+            PayrollSettingSeeder::class,
             ApprovalFlowSeeder::class,
             DemoUserSeeder::class,
             DemoOrganizationSeeder::class,

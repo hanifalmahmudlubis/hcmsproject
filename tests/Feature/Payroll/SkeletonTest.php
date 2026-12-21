@@ -16,14 +16,8 @@ use Database\Seeders\PayrollComponentSeeder;
 use Illuminate\Database\QueryException;
 use Laravel\Sanctum\Sanctum;
 
+// Tahap 8 (slip & laporan) masih stub; halaman lain diuji di PayrollWebTest.
 dataset('payroll pages', [
-    ['/payroll/runs', 'payroll_officer'],
-    ['/payroll/runs/create', 'payroll_officer'],
-    ['/payroll/runs/abc', 'payroll_approver'],
-    ['/payroll/components', 'payroll_officer'],
-    ['/payroll/settings', 'payroll_officer'],
-    ['/payroll/adjustments', 'payroll_officer'],
-    ['/payroll/loans', 'payroll_officer'],
     ['/payroll/reports', 'payroll_approver'],
 ]);
 
@@ -43,23 +37,10 @@ it('shows own payslip pages to any employee', function (string $uri) {
     $this->actingAs(userWithRole())->get($uri)->assertOk();
 })->with(['/payslips', '/payslips/abc']);
 
+// Publish/export = Tahap 8 (masih 501); endpoint lain diuji di PayrollApiTest.
 dataset('payroll api', [
-    ['get', '/payroll/periods', 'payroll_officer'],
-    ['post', '/payroll/periods', 'payroll_officer'],
-    ['post', '/payroll/runs', 'payroll_officer'],
-    ['get', '/payroll/runs/abc', 'payroll_approver'],
-    ['post', '/payroll/runs/abc/calculate', 'payroll_officer'],
-    ['get', '/payroll/runs/abc/items', 'payroll_approver'],
-    ['post', '/payroll/runs/abc/review', 'payroll_officer'],
-    ['post', '/payroll/runs/abc/lock', 'payroll_approver'],
     ['post', '/payroll/runs/abc/publish', 'payroll_approver'],
     ['get', '/payroll/runs/abc/export', 'payroll_approver'],
-    ['get', '/payroll/components', 'payroll_officer'],
-    ['post', '/payroll/components', 'payroll_officer'],
-    ['get', '/payroll/settings', 'payroll_officer'],
-    ['post', '/payroll/settings', 'payroll_officer'],
-    ['get', '/payroll/adjustments', 'payroll_officer'],
-    ['post', '/payroll/adjustments', 'payroll_officer'],
 ]);
 
 it('returns 501 for authorized payroll api stubs', function (string $method, string $uri, string $role) {

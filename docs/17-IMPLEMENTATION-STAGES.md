@@ -195,11 +195,11 @@ Halaman stub membaca status ini untuk menampilkan badge. Saat sebuah modul seles
 **Rekomendasi AI:** Sonnet medium.
 
 ### Tahap 7 — Payroll inti (`docs/05`)
-- [ ] Master komponen, `payroll_settings`, tabel pajak (TER, progresif, PTKP) ber-effective date
-- [ ] Calculator per komponen: BASIC (proration), T_JAB, T_KIN (faktor default sampai KPI ada), T_ANAK, T_DIK (guard 1×/tahun), OT, absence, BPJS, PPh 21 TER + Desember
-- [ ] `PayrollInputLoader` + `calculation_snapshot`
-- [ ] Run state machine DRAFT → CALCULATED → REVIEWED → LOCKED
-- [ ] Adjustment & pinjaman
+- [x] Master komponen, `payroll_settings`, tabel pajak (TER, progresif, PTKP) ber-effective date
+- [x] Calculator per komponen: BASIC (proration), T_JAB, T_KIN (faktor default sampai KPI ada), T_ANAK, T_DIK (guard 1×/tahun), OT, absence, BPJS, PPh 21 TER + Desember
+- [x] `PayrollInputLoader` + `calculation_snapshot`
+- [x] Run state machine DRAFT → CALCULATED → REVIEWED → LOCKED
+- [x] Adjustment & pinjaman
 - [ ] Verifikasi angka regulasi dengan konsultan pajak/HR (**wajib sebelum tahap ini ditutup**)
 
 **Exit criteria:** semua test §7 dokumen payroll lulus dengan angka hitungan manual; run 1.000 karyawan seed selesai; LOCKED tidak bisa dihitung ulang.
@@ -253,7 +253,7 @@ Legenda: ⬜ belum · 🟦 kerangka (Tahap 1) · 🟨 sedang dikerjakan · ✅ s
 | Leave | 5 | ✅ |
 | Permission | 5 | ✅ |
 | Overtime | 6 | ✅ |
-| Payroll (hitung) | 7 | 🟦 |
+| Payroll (hitung) | 7 | 🟨 kode selesai — menunggu verifikasi angka regulasi oleh konsultan pajak/HR |
 | Payroll (slip, export) & API | 8 | 🟦 |
 | Business Trip | 9 | 🟦 |
 | Performance | 10 | 🟦 |
@@ -276,6 +276,7 @@ Legenda: ⬜ belum · 🟦 kerangka (Tahap 1) · 🟨 sedang dikerjakan · ✅ s
 - **Tahap 4:** foto absensi di disk private (`HCMS_ATT_PHOTO_DISK`, default `local`; produksi → S3 Supabase setelah adapter dipasang), diakses lewat route ber-otorisasi (bukan signed URL seperti rules/security.md). Export rekap = CSV (bukan .xlsx). Master lokasi/jadwal/libur memakai id integer (belum ada `public_id`). `Idempotency-Key` belum diterapkan. Koreksi RETURNED tetap dianggap pending (pengajuan baru tanggal sama ditolak → batalkan dulu). Pembatalan koreksi APPROVED tidak memulihkan jam lama.
 - **Tahap 5:** status entitas (`leave_requests`, `permission_requests`, `attendance_corrections`, …) dicerminkan otomatis oleh `ApprovalService` (hook `on*` dipanggil sebelum mirror). Hak cuti tahunan penuh begitu masa kerja ≥ `hcms.leave.annual_eligibility_months` (tanpa pro-rata); carry-over default 0 hari, kedaluwarsa 30 Jun (`TODO(verify)` kebijakan perusahaan); rollover via `leave:rollover {tahun}` (terjadwal 1 Jan). Cuti lintas tahun ditolak (ajukan per tahun). Overlap dengan dinas berstatus aktif ditolak. Izin yang disetujui mengubah TELAT/PULANG_CEPAT jadi HADIR untuk seluruh hari (tanpa mencocokkan jam izin). HR memantau izin lewat `leave.view`. FR-PRM-04 (potong tunjangan izin pribadi) ditunda ke Payroll (Tahap 7/8). Notifikasi hanya in-app (email FR-LV-09 belum).
 - **Tahap 6:** jabatan `overtime_eligible = false` ditolak saat mengajukan lembur (403 `OVERTIME_NOT_ELIGIBLE`), bukan sekadar tidak dibayar. Batas 4 jam/hari & 18 jam/minggu (minggu ISO Sen–Min) dihitung dari **rencana** pengajuan aktif dan selalu **blok** (tidak ada mode peringatan); berlaku juga di hari libur — `TODO(verify)` PP 35/2021. `actual_minutes` = irisan rencana disetujui ∩ check-in..check-out, disimpan mentah (pembulatan 30 menit di payroll, Tahap 7); dihitung ulang setiap status harian dihitung ulang dan saat approval final; dikosongkan bila lembur dibatalkan.
+- **Tahap 7:** lihat docs/05 §8 "Catatan implementasi". Tunjangan jabatan diambil dari setting `allowance.position_by_bod_level` (bukan kolom jabatan/grade). "Upah" untuk lembur, BPJS & potongan alpha = gaji pokok + T_JAB (tanpa aturan 75%). T_DIK & cicilan pinjaman baru dicatat saat LOCK. Run 1.054 karyawan = 13 detik (lokal). Tambahan endpoint `POST /payroll/runs/{id}/reopen` dan `/payroll/loans`.
 - Nama tabel mengikuti docs/07 (`documents`, `training_participants`, `payroll_items`), bukan nama di brief.
 
 

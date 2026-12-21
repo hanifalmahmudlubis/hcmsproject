@@ -157,3 +157,20 @@ Isi: identitas perusahaan (dari config), periode, NIK, nama, jabatan, unit, rinc
 | Gaji > batas BPJS Kes | Iuran pakai batas atas |
 | Desember | PPh21 = tahunan − Σ Jan–Nov (bisa negatif → lebih bayar, ditangani sesuai aturan) |
 | Payroll LOCKED lalu recalculate | Ditolak 409 |
+
+## 8. Catatan implementasi (Tahap 7)
+Kode: `app/Domain/Payroll/Calculators/*` (murni, satu class per komponen, urutan `PayrollCalculator::ORDER`), `Services/PayrollInputLoader` (satu-satunya query), `Services/PayrollRunService` (state machine), aritmetika `App\Support\Money` (integer, round half up). Tarif di `PayrollSettingSeeder` — **semua `TODO(verify)`**.
+
+| Topik | Keputusan sementara (perlu konfirmasi pemilik/konsultan) |
+|---|---|
+| Format tarif | Persen sebagai string desimal (`"3.7"`) di `payroll_settings`; `tax_ter_rates.rate` & `tax_progressive_rates.rate` dalam persen |
+| Bracket TER | `min_income`..`max_income` inklusif (batas bawah = batas atas sebelumnya + 1) |
+| Upah (lembur/BPJS/alpha) | gaji pokok + T_JAB penuh (tidak diprorata); aturan 75% belum |
+| T_JAB | setting `allowance.position_by_bod_level` untuk jabatan struktural |
+| T_KIN | tidak diprorata untuk karyawan baru; faktor kehadiran = 1 − alpha × % |
+| T_ANAK / T_DIK | usia dihitung per akhir periode; D3/S1 = "masih kuliah"; maks anak = anak tertua dulu |
+| Bruto pajak | earning kena pajak − ABSENCE + JKK + JKM + BPJS Kes perusahaan |
+| Desember | juga dipakai untuk bulan terakhir kerja (end_date di periode); PPh negatif (lebih bayar) dicatat apa adanya + flag `PPH21_OVERPAID` |
+| THP negatif | flag `NEGATIVE_THP`; run tidak bisa di-LOCK |
+| T_DIK & pinjaman | dicatat/dikurangi saat LOCK (bukan saat hitung) |
+| Tanpa NPWP, gross-up, kelompok risiko JKK | belum diterapkan |

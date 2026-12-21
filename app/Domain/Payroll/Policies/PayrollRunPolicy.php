@@ -25,6 +25,18 @@ class PayrollRunPolicy
         return $user->can('payroll.manage');
     }
 
+    /** Hitung (ulang) & review. */
+    public function manage(User $user, PayrollRun $run): bool
+    {
+        return $user->can('payroll.manage');
+    }
+
+    /** REVIEWED → CALCULATED: petugas (perbaikan) atau approver (menolak sebelum kunci). */
+    public function reopen(User $user, PayrollRun $run): bool
+    {
+        return $user->can('payroll.manage') || $user->can('payroll.lock');
+    }
+
     public function lock(User $user, PayrollRun $run): bool
     {
         return $user->can('payroll.lock');

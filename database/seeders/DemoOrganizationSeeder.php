@@ -8,6 +8,8 @@ use App\Domain\Attendance\Models\WorkLocation;
 use App\Domain\Attendance\Models\WorkSchedule;
 use App\Domain\Employee\Models\Employee;
 use App\Domain\Employee\Models\EmployeeAssignment;
+use App\Domain\Employee\Models\EmployeeSalary;
+use App\Domain\Organization\Models\Grade;
 use App\Domain\Organization\Models\OrgUnit;
 use App\Domain\Organization\Models\Position;
 use App\Models\User;
@@ -23,6 +25,15 @@ class DemoOrganizationSeeder extends Seeder
 {
     private const FROM = '2020-01-01';
 
+    /** Angka sintetis (rupiah) per level BOD; 5 = staf. [kode grade, gaji pokok, basis tunjangan kinerja]. */
+    private const PAY = [
+        0 => ['G-BOD', 45_000_000, 25_000_000], 1 => ['G-1', 25_000_000, 12_000_000], 2 => ['G-2', 17_000_000, 8_000_000],
+        3 => ['G-3', 12_000_000, 5_500_000], 4 => ['G-4', 9_000_000, 4_000_000], 5 => ['G-5', 6_000_000, 2_500_000],
+    ];
+
+    /** @var array<int, Grade> */
+    private array $grades = [];
+
     private int $seq = 0;
 
     private WorkLocation $location;
@@ -37,6 +48,9 @@ class DemoOrganizationSeeder extends Seeder
 
         DB::transaction(function () {
             $this->location = WorkLocation::query()->create(['name' => 'Kantor Pusat (demo)', 'latitude' => -6.9175, 'longitude' => 107.6191, 'radius_m' => 200]);
+            foreach (self::PAY as $level => [$code, , $tukin]) {
+                $this->grades[$level] = Grade::query()->create(['code' => $code, 'name' => "Grade $code", 'tukin_base_amount' => $tukin]);
+            }
             $this->schedule = WorkSchedule::query()->create(['name' => 'Reguler 5 hari', 'work_days' => [1, 2, 3, 4, 5], 'start_time' => '07:30', 'end_time' => '16:30', 'late_tolerance_min' => 10]);
 
             [$dirutUnit, $dirut] = $this->structural(null, null, 'DIR-UTAMA', 'Direktorat Utama', 'Direktorat', 'Direktur Utama', 0);
@@ -60,7 +74,7 @@ class DemoOrganizationSeeder extends Seeder
 
                     foreach ([1, 2] as $s) {
                         $staf = Position::query()->create(['org_unit_id' => $seksiUnit->id, 'parent_position_id' => $kasi->id,
-                            'code' => "STF-$dirCode$d$s", 'name' => "Staf $dirName $d.$s", 'is_structural' => false, 'overtime_eligible' => true]);
+                            'grade_id' => $this->grades[5]->id, 'code' => "STF-$dirCode$d$s", 'name' => "Staf $dirName $d.$s", 'is_structural' => false, 'overtime_eligible' => true]);
                         foreach (range(1, 4) as $_) {
                             $this->fill($staf);
                         }
@@ -82,7 +96,7 @@ class DemoOrganizationSeeder extends Seeder
     private function structural(?OrgUnit $parentUnit, ?Position $parentPos, string $code, string $unitName, string $levelName, string $posName, int $level): array
     {
         $unit = OrgUnit::query()->create(['parent_id' => $parentUnit?->id, 'code' => $code, 'name' => $unitName, 'level_name' => $levelName, 'effective_from' => self::FROM]);
-        $pos = Position::query()->create(['org_unit_id' => $unit->id, 'parent_position_id' => $parentPos?->id, 'code' => "P-$code",
+        $pos = Position::query()->create(['org_unit_id' => $unit->id, 'parent_position_id' => $parentPos?->id, 'code' => "P-$code", 'grade_id' => $this->grades[$level]->id,
             'name' => $posName, 'bod_level' => $level, 'is_structural' => true, 'overtime_eligible' => $level >= 4]);
         $unit->update(['head_position_id' => $pos->id]);
 
@@ -105,6 +119,8 @@ class DemoOrganizationSeeder extends Seeder
         ]);
         EmployeeAssignment::query()->create(['employee_id' => $employee->id, 'position_id' => $position->id,
             'type' => 'DEFINITIF', 'is_primary' => true, 'effective_from' => self::FROM]);
+        EmployeeSalary::query()->create(['employee_id' => $employee->id, 'effective_from' => self::FROM, 'reason' => 'Data demo',
+            'basic_salary' => self::PAY[$position->bod_level?->value ?? 5][1]]);
 
         return $employee;
     }

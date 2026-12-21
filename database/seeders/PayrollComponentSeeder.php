@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
+use App\Domain\Payroll\Calculators;
 use App\Domain\Payroll\Enums\PayrollComponentKind;
 use App\Domain\Payroll\Models\PayrollComponent;
 use Illuminate\Database\Seeder;
@@ -11,7 +12,7 @@ use Illuminate\Database\Seeder;
 /**
  * Master komponen payroll (docs/05 §3). Hanya kode/nama/jenis — TANPA tarif.
  * Tarif & batas diisi ke payroll_settings / tax_* / ptkp_amounts ber-effective_from (Tahap 7).
- * calculator_class diisi saat calculator dibuat (Tahap 7).
+ * calculator_class = class kalkulator (app/Domain/Payroll/Calculators) yang menghasilkan baris komponen; informatif, urutan di PayrollCalculator::ORDER.
  */
 class PayrollComponentSeeder extends Seeder
 {
@@ -47,10 +48,19 @@ class PayrollComponentSeeder extends Seeder
             ['JKM_C', 'JKM (perusahaan)', $employer, false],
         ];
 
+        $calculators = [
+            'BASIC' => Calculators\BasicSalary::class, 'T_JAB' => Calculators\PositionAllowance::class,
+            'T_KIN' => Calculators\PerformanceAllowance::class, 'T_ANAK' => Calculators\ChildAllowance::class,
+            'T_DIK' => Calculators\EducationAllowance::class, 'OT' => Calculators\OvertimePay::class,
+            'ABSENCE' => Calculators\AbsenceDeduction::class, 'ADJ' => Calculators\Adjustments::class,
+            'PPH21' => Calculators\IncomeTax::class, 'LOAN' => Calculators\LoanInstallment::class,
+        ];
+
         foreach ($components as $i => [$code, $name, $kind, $taxable]) {
             PayrollComponent::updateOrCreate(
                 ['code' => $code],
-                ['name' => $name, 'kind' => $kind, 'is_taxable' => $taxable, 'sort_order' => ($i + 1) * 10, 'is_active' => true],
+                ['name' => $name, 'kind' => $kind, 'is_taxable' => $taxable, 'sort_order' => ($i + 1) * 10, 'is_active' => true,
+                    'calculator_class' => $calculators[$code] ?? Calculators\Bpjs::class],
             );
         }
     }
