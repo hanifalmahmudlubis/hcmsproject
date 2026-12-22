@@ -18,7 +18,7 @@
                     @php $cur = $emp->assignments->first(); @endphp
                     <tr>
                         <td class="px-4 py-2 tabular-nums">{{ $emp->employee_number }}</td>
-                        <td class="px-4 py-2"><a href="{{ route('employees.show', $emp) }}" class="font-medium text-primary-700 hover:underline">{{ $emp->full_name }}</a></td>
+                        <td class="px-4 py-2"><a href="{{ route('employees.show', $emp) }}" class="flex items-center gap-3 font-medium text-primary-700 hover:underline"><x-ui.avatar :name="$emp->full_name" />{{ $emp->full_name }}</a></td>
                         <td class="px-4 py-2">{{ $cur?->position->name ?? '—' }}</td>
                         <td class="px-4 py-2">{{ $cur?->position->orgUnit->name ?? '—' }}</td>
                         <td class="px-4 py-2">@include('employees.partials.status-badge', ['status' => $emp->status])</td>
@@ -27,12 +27,13 @@
             </tbody>
         </table>
     </div>
-    <ul class="divide-y divide-gray-200 sm:hidden">
+    <ul class="grid gap-3 sm:hidden">
         @foreach ($employees as $emp)
             @php $cur = $emp->assignments->first(); @endphp
-            <li class="py-3">
-                <a href="{{ route('employees.show', $emp) }}" class="flex items-start justify-between gap-3">
-                    <span>
+            <li>
+                <a href="{{ route('employees.show', $emp) }}" class="flex items-start gap-3 rounded-md border border-gray-200 p-4 hover:bg-primary-50">
+                    <x-ui.avatar :name="$emp->full_name" />
+                    <span class="min-w-0 flex-1">
                         <span class="block font-medium text-gray-900">{{ $emp->full_name }}</span>
                         <span class="block text-sm text-gray-600">{{ $emp->employee_number }} · {{ $cur?->position->name ?? '—' }}</span>
                         <span class="block text-sm text-gray-600">{{ $cur?->position->orgUnit->name ?? '' }}</span>

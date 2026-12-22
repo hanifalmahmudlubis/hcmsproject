@@ -2,7 +2,7 @@
     $context = $approval->approvable instanceof \App\Domain\Approval\Contracts\Approvable ? $approval->approvable->approvalContext() : [];
 @endphp
 <x-layouts.app :title="__('Detail Persetujuan')">
-    <x-ui.page-header :title="__('Pengajuan :type', ['type' => __($approval->flow->request_type->value)])"
+    <x-ui.page-header :title="__('Pengajuan :type', ['type' => $approval->flow->request_type->label()])"
         :breadcrumbs="[__('Beranda') => route('dashboard'), __('Persetujuan') => route('approvals.inbox'), __('Detail') => null]" />
 
     @if ($errors->any())
@@ -16,7 +16,7 @@
                     <div><dt class="text-gray-600">{{ __('Pemohon') }}</dt><dd class="font-medium text-gray-900">{{ $approval->requester->full_name }}</dd></div>
                     <div><dt class="text-gray-600">{{ __('Status') }}</dt><dd><x-ui.badge :status="$approval->status->value" /></dd></div>
                     <div><dt class="text-gray-600">{{ __('Step aktif') }}</dt><dd class="text-gray-900">{{ $approval->current_step_sequence ? $approval->current_step_sequence.'. '.$approval->currentStepName() : '—' }}</dd></div>
-                    <div><dt class="text-gray-600">{{ __('Diajukan') }}</dt><dd class="text-gray-900">{{ $approval->submitted_at->timezone(config('app.timezone'))->translatedFormat('d M Y H:i') }}</dd></div>
+                    <div><dt class="text-gray-600">{{ __('Diajukan') }}</dt><dd class="text-gray-900">{{ $approval->submitted_at->timezone(config('hcms.display_timezone'))->translatedFormat('d M Y H:i') }}</dd></div>
                     @foreach ($context as $key => $value)
                         <div><dt class="text-gray-600">{{ __(\Illuminate\Support\Str::headline($key)) }}</dt><dd class="text-gray-900">{{ is_bool($value) ? ($value ? __('Ya') : __('Tidak')) : (is_array($value) ? implode(', ', $value) : $value) }}</dd></div>
                     @endforeach
@@ -33,7 +33,7 @@
                             <div class="text-sm text-gray-600">
                                 {{ $action->actor?->name ?? __('Sistem') }}
                                 @if ($action->onBehalfOf) {{ __('atas nama :name', ['name' => $action->onBehalfOf->name]) }} @endif
-                                · <time datetime="{{ $action->created_at->toIso8601String() }}">{{ $action->created_at->timezone(config('app.timezone'))->translatedFormat('d M Y H:i') }}</time>
+                                · <time datetime="{{ $action->created_at->toIso8601String() }}">{{ $action->created_at->timezone(config('hcms.display_timezone'))->translatedFormat('d M Y H:i') }}</time>
                             </div>
                             @if ($action->note)<p class="mt-1 whitespace-pre-line text-sm text-gray-800">{{ $action->note }}</p>@endif
                         </li>
@@ -51,7 +51,7 @@
                         <div>
                             <label for="note" class="block text-sm font-medium text-gray-900">{{ __('Catatan') }}</label>
                             <textarea id="note" name="note" rows="3" maxlength="2000" aria-describedby="note-hint @error('note') note-error @enderror"
-                                class="mt-1 block w-full rounded-md border px-3 py-2 text-base shadow-sm focus:outline-2 focus:outline-primary-600 sm:text-sm {{ $errors->has('note') ? 'border-danger-600' : 'border-gray-300' }}">{{ old('note') }}</textarea>
+                                class="mt-1 block w-full rounded-md border px-3 py-2 text-base focus:outline-2 focus:outline-primary-600 sm:text-sm {{ $errors->has('note') ? 'border-danger-600' : 'border-gray-300' }}">{{ old('note') }}</textarea>
                             <p id="note-hint" class="mt-1 text-sm text-gray-600">{{ __('Wajib diisi untuk menolak atau mengembalikan.') }}</p>
                             @error('note')<p id="note-error" class="mt-1 text-sm text-danger-600">{{ $message }}</p>@enderror
                         </div>

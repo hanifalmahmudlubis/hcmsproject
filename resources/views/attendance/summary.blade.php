@@ -17,7 +17,7 @@
             <x-ui.empty-state :title="__('Tidak ada karyawan dalam cakupan Anda')" />
         @else
             <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-gray-200 text-sm">
+                <table data-no-stack class="min-w-full divide-y divide-gray-200 text-sm">
                     <caption class="sr-only">{{ __('Rekap kehadiran :month', ['month' => $month->locale('id')->translatedFormat('F Y')]) }}</caption>
                     <thead class="text-left text-gray-600">
                         <tr>

@@ -4,9 +4,9 @@
 
     <div class="grid gap-4 md:grid-cols-2">
         @foreach ($flows as $type => $flow)
-            <x-ui.card :title="__($type)">
+            <x-ui.card :title="\App\Domain\Approval\Enums\ApprovalRequestType::from($type)->label()">
                 <x-slot:header>
-                    <a href="{{ route('settings.approval-flows.edit', $type) }}" class="text-sm text-primary-600 hover:underline">{{ __('Ubah') }}<span class="sr-only"> {{ __($type) }}</span></a>
+                    <a href="{{ route('settings.approval-flows.edit', $type) }}" class="text-sm text-primary-600 hover:underline">{{ __('Ubah') }}<span class="sr-only"> {{ \App\Domain\Approval\Enums\ApprovalRequestType::from($type)->label() }}</span></a>
                 </x-slot:header>
                 @if (! $flow || $flow->steps->isEmpty())
                     <p class="text-sm text-gray-600">{{ __('Belum diatur — pengajuan jenis ini belum bisa disubmit.') }}</p>

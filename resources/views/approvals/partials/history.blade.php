@@ -12,7 +12,7 @@
                     <div class="text-sm text-gray-600">
                         {{ $action->actor?->name ?? __('Sistem') }}
                         @if ($action->onBehalfOf) {{ __('atas nama :name', ['name' => $action->onBehalfOf->name]) }} @endif
-                        · <time datetime="{{ $action->created_at->toIso8601String() }}">{{ $action->created_at->timezone(config('app.timezone'))->translatedFormat('d M Y H:i') }}</time>
+                        · <time datetime="{{ $action->created_at->toIso8601String() }}">{{ $action->created_at->timezone(config('hcms.display_timezone'))->translatedFormat('d M Y H:i') }}</time>
                     </div>
                     @if ($action->note)<p class="mt-1 whitespace-pre-line text-sm text-gray-800">{{ $action->note }}</p>@endif
                 </li>

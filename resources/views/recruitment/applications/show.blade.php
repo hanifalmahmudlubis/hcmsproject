@@ -1,6 +1,5 @@
 <x-layouts.app :title="$application->candidate->name">
     <x-ui.page-header :title="$application->candidate->name" :breadcrumbs="[__('Beranda') => route('dashboard'), __('Lamaran') => route('applications.index'), __('Detail') => null]" />
-    @if (session('status'))<x-ui.alert type="success" class="mb-4">{{ session('status') }}</x-ui.alert>@endif
     <div class="grid gap-6 lg:grid-cols-3">
         <div class="grid gap-6 lg:col-span-2">
             <x-ui.card :title="__('Kandidat')">
@@ -26,7 +25,7 @@
                     <form method="POST" action="{{ route('applications.stage', $application) }}" class="grid gap-3">
                         @csrf
                         <div><label for="stage" class="block text-sm font-medium text-gray-900">{{ __('Tahap') }}</label>
-                            <select id="stage" name="stage" class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-base shadow-sm focus:outline-2 focus:outline-primary-600 sm:text-sm">
+                            <select id="stage" name="stage" class="mt-1 block w-full rounded-md border border-gray-300 min-h-11 px-3 py-2 text-base sm:min-h-10 focus:outline-2 focus:outline-primary-600 sm:text-sm">
                                 @foreach (\App\Domain\Recruitment\Enums\ApplicationStage::cases() as $s)<option value="{{ $s->value }}" @selected($s === $application->stage)>{{ $s->value }}</option>@endforeach
                                 <option value="REJECTED">{{ __('Tolak (REJECTED)') }}</option>
                             </select>
@@ -42,7 +41,7 @@
                             <x-ui.input name="employee_number" :label="__('NIK karyawan')" required />
                             <x-ui.input type="date" name="join_date" :label="__('Tanggal bergabung')" :value="$today" required />
                             <div><label for="employment_type" class="block text-sm font-medium text-gray-900">{{ __('Jenis hubungan kerja') }}</label>
-                                <select id="employment_type" name="employment_type" class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-base shadow-sm sm:text-sm">
+                                <select id="employment_type" name="employment_type" class="mt-1 block w-full rounded-md border border-gray-300 min-h-11 px-3 py-2 text-base sm:min-h-10 sm:text-sm">
                                     @foreach (\App\Domain\Employee\Enums\EmploymentType::cases() as $t)<option value="{{ $t->value }}">{{ $t->value }}</option>@endforeach
                                 </select>@error('employment_type')<p class="mt-1 text-sm text-danger-600">{{ $message }}</p>@enderror</div>
                             @error('join_date')<p class="text-sm text-danger-600">{{ $message }}</p>@enderror

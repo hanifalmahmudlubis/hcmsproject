@@ -9,7 +9,6 @@
     <x-ui.page-header :title="__('Detail Perjalanan Dinas')"
         :breadcrumbs="[__('Beranda') => route('dashboard'), __('Perjalanan Dinas') => route('business-trips.index'), __('Detail') => null]" />
 
-    @if (session('status'))<x-ui.alert type="success" class="mb-4">{{ session('status') }}</x-ui.alert>@endif
     @if ($errors->has('submit') || $errors->has('realization'))<x-ui.alert type="danger" class="mb-4">{{ $errors->first('submit') ?: $errors->first('realization') }}</x-ui.alert>@endif
 
     <div class="grid gap-6 lg:grid-cols-3">

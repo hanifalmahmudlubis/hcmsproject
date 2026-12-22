@@ -1,6 +1,5 @@
 <x-layouts.app :title="$posting->title">
     <x-ui.page-header :title="$posting->title" :breadcrumbs="[__('Beranda') => route('dashboard'), __('Lowongan') => route('job-postings.index'), __('Detail') => null]" />
-    @if (session('status'))<x-ui.alert type="success" class="mb-4">{{ session('status') }}</x-ui.alert>@endif
     <div class="grid gap-6 lg:grid-cols-3">
         <x-ui.card :title="__('Ringkasan')" class="lg:col-span-2">
             <dl class="grid gap-3 text-sm sm:grid-cols-2">

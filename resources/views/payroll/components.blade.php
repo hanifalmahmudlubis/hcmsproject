@@ -2,8 +2,6 @@
     <x-ui.page-header :title="__('Komponen Payroll')" :breadcrumbs="[__('Beranda') => route('dashboard'), __('Komponen Payroll') => null]">
         <x-slot:actions><x-ui.button variant="secondary" :href="route('payroll.settings.index')">{{ __('Tarif & pengaturan') }}</x-ui.button></x-slot:actions>
     </x-ui.page-header>
-    @if (session('status'))<x-ui.alert type="success" class="mb-4">{{ session('status') }}</x-ui.alert>@endif
-
     <div class="grid gap-6 lg:grid-cols-3">
         <x-ui.card :title="__('Daftar komponen')" class="lg:col-span-2">
             <div class="overflow-x-auto">

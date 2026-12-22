@@ -3,8 +3,6 @@
         <x-slot:actions><x-ui.button :href="route('permission-requests.create')">{{ __('Ajukan Izin') }}</x-ui.button></x-slot:actions>
     </x-ui.page-header>
 
-    @if (session('status'))<x-ui.alert type="success" class="mb-4">{{ session('status') }}</x-ui.alert>@endif
-
     <x-ui.card>
         @if ($permissions->isEmpty())
             <x-ui.empty-state :title="__('Belum ada pengajuan izin')" :description="__('Ajukan izin keluar kantor, keperluan pribadi, atau dinas.')" />

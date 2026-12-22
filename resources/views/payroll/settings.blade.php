@@ -1,8 +1,6 @@
 <x-layouts.app :title="__('Tarif & Pengaturan Payroll')">
     <x-ui.page-header :title="__('Tarif & Pengaturan Payroll')" :description="__('Setiap perubahan disimpan sebagai versi baru dengan tanggal berlaku; versi lama tetap untuk periode sebelumnya.')"
         :breadcrumbs="[__('Beranda') => route('dashboard'), __('Komponen Payroll') => route('payroll.components.index'), __('Tarif & Pengaturan') => null]" />
-    @if (session('status'))<x-ui.alert type="success" class="mb-4">{{ session('status') }}</x-ui.alert>@endif
-
     <div class="grid gap-6 lg:grid-cols-3">
         <div class="grid content-start gap-6 lg:col-span-2">
             @forelse ($settings as $key => $versions)

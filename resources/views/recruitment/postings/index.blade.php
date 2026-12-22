@@ -5,7 +5,6 @@
             <x-ui.button :href="route('job-postings.create')">{{ __('Buat Lowongan') }}</x-ui.button>
         </x-slot:actions>
     </x-ui.page-header>
-    @if (session('status'))<x-ui.alert type="success" class="mb-4">{{ session('status') }}</x-ui.alert>@endif
     <x-ui.card>
         @if ($postings->isEmpty())
             <x-ui.empty-state :title="__('Belum ada lowongan')" :description="__('Lowongan dibuat dari permintaan tenaga kerja yang sudah disetujui.')" />

@@ -12,7 +12,16 @@
         </x-slot:actions>
     </x-ui.page-header>
 
-    @if (session('status'))<x-ui.alert type="success" class="mb-4">{{ session('status') }}</x-ui.alert>@endif
+    <x-ui.card class="mb-6">
+        <div class="flex flex-wrap items-center gap-4">
+            <x-ui.avatar :name="$employee->full_name" class="size-16 text-xl" />
+            <div class="min-w-0 flex-1">
+                <p class="text-lg font-semibold">{{ $current?->position->name ?? __('Belum ada jabatan') }}</p>
+                <p class="text-sm text-gray-600">{{ $current?->position->orgUnit->name ?? '—' }}</p>
+            </div>
+            @include('employees.partials.status-badge', ['status' => $employee->status])
+        </div>
+    </x-ui.card>
 
     <div class="grid gap-6 lg:grid-cols-2">
         <x-ui.card :title="__('Kepegawaian')">

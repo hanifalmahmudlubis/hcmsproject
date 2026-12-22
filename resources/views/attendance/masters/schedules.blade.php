@@ -5,8 +5,6 @@
 <x-layouts.app :title="__('Jadwal Kerja')">
     <x-ui.page-header :title="__('Jadwal Kerja')" :breadcrumbs="[__('Beranda') => route('dashboard'), __('Jadwal Kerja') => null]" />
     @include('attendance.masters.nav')
-    @if (session('status'))<x-ui.alert type="success" class="mb-4">{{ session('status') }}</x-ui.alert>@endif
-
     <div class="grid gap-6 lg:grid-cols-3">
         <x-ui.card :title="__('Daftar jadwal')" class="lg:col-span-2">
             @if ($schedules->isEmpty())

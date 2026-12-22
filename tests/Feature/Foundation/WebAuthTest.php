@@ -52,6 +52,6 @@ it('logs out and invalidates the session', function () {
 it('renders the dashboard and profile for an authenticated user', function () {
     $user = userWithRole();
 
-    $this->actingAs($user)->get('/dashboard')->assertOk()->assertSee(__('Status modul'));
+    $this->actingAs($user)->get('/dashboard')->assertOk()->assertSee(__('Pengumuman'))->assertDontSee(__('Aksi cepat'));
     $this->actingAs($user)->get('/profile')->assertOk()->assertSee($user->email);
 });

@@ -3,8 +3,6 @@
         <x-slot:actions><x-ui.button :href="route('overtime-requests.create')">{{ __('Ajukan Lembur') }}</x-ui.button></x-slot:actions>
     </x-ui.page-header>
 
-    @if (session('status'))<x-ui.alert type="success" class="mb-4">{{ session('status') }}</x-ui.alert>@endif
-
     <x-ui.card>
         @if ($overtimes->isEmpty())
             <x-ui.empty-state :title="__('Belum ada pengajuan lembur')" :description="__('Ajukan rencana lembur sebelum dilaksanakan.')" />

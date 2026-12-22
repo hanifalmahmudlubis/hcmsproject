@@ -1,6 +1,5 @@
 <x-layouts.app :title="$title">
     <x-ui.page-header :title="$title" :breadcrumbs="[__('Beranda') => route('dashboard'), $title => null]" />
-    @if (session('status'))<x-ui.alert type="success" class="mb-4">{{ session('status') }}</x-ui.alert>@endif
     <x-ui.card>
         @if ($reviews->isEmpty())
             <x-ui.empty-state :title="__('Belum ada penilaian kinerja')" :description="__('Penilaian muncul setelah HR membuka periode.')" />

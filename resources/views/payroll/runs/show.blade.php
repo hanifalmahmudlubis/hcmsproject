@@ -9,14 +9,13 @@
     <x-ui.page-header :title="__('Run :type — :period', ['type' => $run->type->value, 'period' => $periodLabel])"
         :breadcrumbs="[__('Beranda') => route('dashboard'), __('Periode & Run Payroll') => route('payroll.runs.index'), __('Detail') => null]" />
 
-    @if (session('status'))<x-ui.alert type="success" class="mb-4">{{ session('status') }}</x-ui.alert>@endif
     @error('run')<x-ui.alert type="danger" class="mb-4">{{ $message }}</x-ui.alert>@enderror
 
     <nav aria-label="{{ __('Tahapan run') }}" class="mb-6">
         <ol class="flex flex-wrap items-center gap-2 text-sm">
             @foreach ($steps as $i => $step)
                 <li class="flex items-center gap-2" @if ($i === $current) aria-current="step" @endif>
-                    @if (! $loop->first)<span aria-hidden="true" class="text-gray-400">→</span>@endif
+                    @if (! $loop->first)<x-ui.icon name="chevron-right" class="size-4 text-gray-400" />@endif
                     <span class="rounded-full px-3 py-1 {{ $i < $current ? 'bg-success-50 text-success-600' : ($i === $current ? 'bg-primary-600 text-white' : 'bg-gray-100 text-gray-600') }}">
                         {{ \App\Domain\Payroll\Enums\PayrollRunStatus::from($step)->label() }}
                     </span>
@@ -25,15 +24,18 @@
         </ol>
     </nav>
 
+    <div class="mb-6 grid grid-cols-2 gap-3 sm:gap-5">
+        <x-ui.stat icon="users" :label="__('Karyawan')" :value="number_format($totals['employees'], 0, ',', '.')" />
+        <x-ui.stat icon="calculator" :label="__('Total bruto')" :value="$rp($totals['gross'])" />
+        <x-ui.stat icon="banknotes" :label="__('Total THP')" :value="$rp($totals['take_home_pay'])" />
+        <x-ui.stat icon="exclamation-triangle" :label="__('Anomali')" :value="$totals['anomalies']" />
+    </div>
+
     <div class="grid gap-6 lg:grid-cols-3">
         <x-ui.card :title="__('Ringkasan')" class="lg:col-span-2">
             <dl class="grid gap-3 text-sm sm:grid-cols-3">
-                <div><dt class="text-gray-600">{{ __('Karyawan') }}</dt><dd class="font-medium tabular-nums text-gray-900">{{ number_format($totals['employees'], 0, ',', '.') }}</dd></div>
-                <div><dt class="text-gray-600">{{ __('Total bruto') }}</dt><dd class="font-medium tabular-nums text-gray-900">{{ $rp($totals['gross']) }}</dd></div>
                 <div><dt class="text-gray-600">{{ __('Total potongan') }}</dt><dd class="font-medium tabular-nums text-gray-900">{{ $rp($totals['total_deduction']) }}</dd></div>
                 <div><dt class="text-gray-600">{{ __('Total PPh 21') }}</dt><dd class="font-medium tabular-nums text-gray-900">{{ $rp($totals['pph21']) }}</dd></div>
-                <div><dt class="text-gray-600">{{ __('Total THP') }}</dt><dd class="font-semibold tabular-nums text-gray-900">{{ $rp($totals['take_home_pay']) }}</dd></div>
-                <div><dt class="text-gray-600">{{ __('Anomali') }}</dt><dd class="font-medium tabular-nums {{ $totals['anomalies'] ? 'text-danger-600' : 'text-gray-900' }}">{{ $totals['anomalies'] }}</dd></div>
                 <div><dt class="text-gray-600">{{ __('Dihitung') }}</dt><dd class="text-gray-900">{{ $run->calculated_at?->setTimezone(config('hcms.display_timezone'))->format('d/m/Y H:i') ?? '—' }}</dd></div>
                 <div><dt class="text-gray-600">{{ __('Dikunci') }}</dt><dd class="text-gray-900">{{ $run->locked_at ? $run->locked_at->setTimezone(config('hcms.display_timezone'))->format('d/m/Y H:i').' · '.$run->lockedBy?->name : '—' }}</dd></div>
             </dl>

@@ -1,6 +1,5 @@
 <x-layouts.app :title="$training->title">
     <x-ui.page-header :title="$training->title" :breadcrumbs="[__('Beranda') => route('dashboard'), __('Pelatihan') => route('trainings.index'), __('Detail') => null]" />
-    @if (session('status'))<x-ui.alert type="success" class="mb-4">{{ session('status') }}</x-ui.alert>@endif
     @error('register')<x-ui.alert type="danger" class="mb-4">{{ $message }}</x-ui.alert>@enderror
     <div class="grid gap-6">
         <x-ui.card :title="__('Ringkasan')">

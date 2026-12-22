@@ -5,8 +5,6 @@
     <x-ui.page-header :title="__('Data Keluarga')" :description="$employee->full_name"
         :breadcrumbs="[__('Beranda') => route('dashboard'), $employee->full_name => route('employees.show', $employee), __('Keluarga') => null]" />
 
-    @if (session('status'))<x-ui.alert type="success" class="mb-4">{{ session('status') }}</x-ui.alert>@endif
-
     <x-ui.card>
         @if ($members->isEmpty())
             <x-ui.empty-state icon="users" :title="__('Belum ada data keluarga')" />

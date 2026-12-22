@@ -2,8 +2,6 @@
     <x-ui.page-header :title="$isOwn ? __('Dokumen Saya') : __('Dokumen Karyawan')" :description="$employee->full_name"
         :breadcrumbs="[__('Beranda') => route('dashboard'), __('Dokumen') => null]" />
 
-    @if (session('status'))<x-ui.alert type="success" class="mb-4">{{ session('status') }}</x-ui.alert>@endif
-
     <div class="grid gap-6 lg:grid-cols-3">
         <div class="lg:col-span-2">
             <x-ui.card>
@@ -52,7 +50,7 @@
                     @csrf
                     <div>
                         <label for="category" class="block text-sm font-medium text-gray-900">{{ __('Kategori') }}</label>
-                        <select id="category" name="category" required class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-base sm:text-sm">
+                        <select id="category" name="category" required class="mt-1 block w-full rounded-md border border-gray-300 min-h-11 px-3 py-2 text-base sm:min-h-10 sm:text-sm">
                             @foreach (\App\Domain\Document\Enums\DocumentCategory::cases() as $c)
                                 <option value="{{ $c->value }}" @selected(old('category') === $c->value)>{{ $c->label() }}</option>
                             @endforeach

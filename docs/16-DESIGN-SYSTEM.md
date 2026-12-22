@@ -3,18 +3,18 @@
 Stack UI: **Tailwind CSS** + komponen Blade (`resources/views/components/ui/*`) + Livewire. Tidak memakai library UI berat; komponen dibuat sekali lalu dipakai ulang.
 
 ## 1. Brand (white-label)
-Warna primer **tidak hardcode**: diambil dari `company_settings.primary_color` → CSS variable `--color-primary`. Tailwind memakai `rgb(var(--color-primary) / <alpha-value>)`.
+Warna primer **tidak hardcode**: diambil dari `company_settings.primary_color` → CSS variable `--brand-primary`; skala `primary-50…800` diturunkan otomatis dengan `color-mix` di `resources/css/app.css`.
 
-Default (netral, tidak meniru brand perusahaan mana pun):
+Default: **putih + biru denim** (tidak meniru brand perusahaan mana pun). Denim hanya untuk aksi utama, menu aktif, dan kartu absen; sisanya putih dengan netral bernada denim.
 
 | Token | Nilai | Pemakaian |
 |---|---|---|
-| `primary-600` | `#1E4FA3` | Tombol utama, link, aktif |
-| `primary-50` | `#EEF3FB` | Latar highlight |
-| `gray-900` | `#111827` | Teks utama |
-| `gray-600` | `#4B5563` | Teks sekunder |
-| `gray-200` | `#E5E7EB` | Border |
-| `gray-50` | `#F9FAFB` | Latar halaman |
+| `primary-600` | `#2F5D8C` | Tombol utama, link, aktif |
+| `primary-50` | denim 9% + putih | Latar highlight |
+| `gray-900` | `#152536` | Teks utama |
+| `gray-600` | `#4B5C70` | Teks sekunder |
+| `gray-200` | `#DFE7EF` | Border |
+| `gray-50` | `#F6F9FC` | Latar halaman |
 | `success-600` | `#15803D` | APPROVED, HADIR |
 | `warning-600` | `#B45309` | PENDING, TELAT |
 | `danger-600` | `#B91C1C` | REJECTED, ALPHA, error |
@@ -23,18 +23,20 @@ Default (netral, tidak meniru brand perusahaan mana pun):
 Semua kombinasi teks/latar harus lulus kontras WCAG AA (cek saat mengganti warna white-label; tolak warna primer yang gagal kontras dengan putih).
 
 ## 2. Tipografi
-- Font: **Inter** (self-host, fallback `system-ui`). Angka tabel: `font-variant-numeric: tabular-nums`.
+- Font: **Inter** (self-host via `@fontsource-variable/inter`, fallback `system-ui`). Angka tabel: `font-variant-numeric: tabular-nums`.
 - Skala: `text-xs 12` · `text-sm 14` (default tabel) · `text-base 16` (default form mobile — mencegah zoom iOS) · `text-lg 18` · `text-xl 20` · `text-2xl 24` (judul halaman).
 - Bobot: 400 teks, 500 label, 600 judul.
 
 ## 3. Spacing, radius, elevasi
 - Spacing kelipatan 4px (Tailwind default).
-- Radius: `rounded-md` (6px) input/tombol, `rounded-lg` (8px) card.
+- Radius: `rounded-md` (10px) input/tombol/ikon, `rounded-lg` (16px) card.
 - Shadow: hanya `shadow-sm` untuk card, `shadow-lg` untuk modal/drawer.
 
 ## 4. Layout
 - Desktop: sidebar kiri 256px (collapsible) + topbar (pencarian, notifikasi, profil) + konten max-width 1280px.
 - Mobile (< 768px): topbar + **bottom navigation** 5 item: Beranda, Absen, Ajukan, Inbox, Profil.
+- Sidebar dikelompokkan lewat key `group` di `config/hcms.php` (Layanan Karyawan, Kelola).
+- Tabel di HP (< 640px) otomatis menjadi tumpukan kartu berlabel (`resources/js/app.js`). Matriks lebar yang harus tetap digeser: `<table data-no-stack>`.
 - Breakpoint: `sm 640`, `md 768`, `lg 1024`, `xl 1280`.
 
 ## 5. Komponen inti
@@ -48,7 +50,8 @@ Semua kombinasi teks/latar harus lulus kontras WCAG AA (cek saat mengganti warna
 | `x-ui.modal`, `x-ui.drawer` | fokus trap, ESC menutup, kembali fokus ke pemicu |
 | `x-ui.alert` | success, warning, danger, info |
 | `x-ui.stepper` | payroll run, rekrutmen |
-| `x-ui.stat` | angka + label + tren (dashboard) |
+| `x-ui.stat` | ikon + label + angka + hint; `href` membuat seluruh kartu jadi tautan |
+| `x-ui.avatar` | inisial nama (dekoratif, nama selalu ditulis di sebelahnya) |
 | `x-ui.empty-state` | ikon, judul, deskripsi, CTA |
 | `x-ui.approval-timeline` | riwayat approval vertikal |
 | `x-ui.money` | format `Rp 7.500.000`, rata kanan di tabel |

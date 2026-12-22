@@ -8,7 +8,6 @@
     <x-ui.page-header :title="__('Check-in / Check-out')" :breadcrumbs="[__('Beranda') => route('dashboard'), __('Absensi') => null]" />
 
     <div class="mx-auto grid max-w-md gap-4">
-        @if (session('status'))<x-ui.alert type="success">{{ session('status') }}</x-ui.alert>@endif
         @error('attendance')<x-ui.alert type="danger">{{ $message }}</x-ui.alert>@enderror
 
         <x-ui.card>
@@ -103,7 +102,7 @@
                                 {{ __('Alasan / catatan') }} @if ($errors->has('note'))<span class="text-danger-600" aria-hidden="true">*</span>@endif
                             </label>
                             <textarea id="note" name="note" rows="3" maxlength="500" @if ($errors->has('note')) required aria-invalid="true" aria-describedby="note-error" @endif
-                                class="mt-1 block w-full rounded-md border px-3 py-2 text-base shadow-sm focus:outline-2 focus:outline-primary-600 {{ $errors->has('note') ? 'border-danger-600' : 'border-gray-300' }}">{{ old('note') }}</textarea>
+                                class="mt-1 block w-full rounded-md border px-3 py-2 text-base focus:outline-2 focus:outline-primary-600 {{ $errors->has('note') ? 'border-danger-600' : 'border-gray-300' }}">{{ old('note') }}</textarea>
                             @error('note')<p id="note-error" class="mt-1 text-sm text-danger-600">{{ $message }}</p>@enderror
                         </div>
                     </div>

@@ -7,7 +7,7 @@
             <x-ui.input name="provider" :label="__('Penyelenggara')" />
             <div>
                 <label for="type" class="block text-sm font-medium text-gray-900">{{ __('Jenis') }}</label>
-                <select id="type" name="type" class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-base shadow-sm sm:text-sm">
+                <select id="type" name="type" class="mt-1 block w-full rounded-md border border-gray-300 min-h-11 px-3 py-2 text-base sm:min-h-10 sm:text-sm">
                     <option value="INTERNAL">{{ __('Internal') }}</option><option value="EXTERNAL" @selected(old('type') === 'EXTERNAL')>{{ __('Eksternal') }}</option>
                 </select>
             </div>

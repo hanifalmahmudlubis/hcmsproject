@@ -1,7 +1,6 @@
 <x-layouts.app :title="__('Detail Penilaian Kinerja')">
     <x-ui.page-header :title="__('Detail Penilaian Kinerja')"
         :breadcrumbs="[__('Beranda') => route('dashboard'), __('Penilaian Kinerja') => route('performance.reviews.index'), __('Detail') => null]" />
-    @if (session('status'))<x-ui.alert type="success" class="mb-4">{{ session('status') }}</x-ui.alert>@endif
     @foreach (['status', 'items', 'actuals', 'final_score'] as $f)@error($f)<x-ui.alert type="danger" class="mb-4">{{ $message }}</x-ui.alert>@enderror @endforeach
     @php $st = $review->status->value; @endphp
 
@@ -31,7 +30,7 @@
                         <x-ui.input name="items[{{ $n }}][unit]" :id="'unit'.$n" :label="__('Satuan')" :value="old('items.'.$n.'.unit')" />
                         <div>
                             <label for="pol{{ $n }}" class="block text-sm font-medium text-gray-900">{{ __('Polaritas') }}</label>
-                            <select id="pol{{ $n }}" name="items[{{ $n }}][polarity]" class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-base sm:text-sm">
+                            <select id="pol{{ $n }}" name="items[{{ $n }}][polarity]" class="mt-1 block w-full rounded-md border border-gray-300 min-h-11 px-3 py-2 text-base sm:min-h-10 sm:text-sm">
                                 <option value="HIGHER_BETTER">{{ __('Makin tinggi makin baik') }}</option>
                                 <option value="LOWER_BETTER" @selected(old('items.'.$n.'.polarity') === 'LOWER_BETTER')>{{ __('Makin rendah makin baik') }}</option>
                             </select>

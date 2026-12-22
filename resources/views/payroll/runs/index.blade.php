@@ -1,8 +1,6 @@
 @php $months = collect(range(1, 12))->mapWithKeys(fn ($m) => [$m => \Carbon\Carbon::create(2000, $m)->locale('id')->translatedFormat('F')])->all(); @endphp
 <x-layouts.app :title="__('Periode & Run Payroll')">
     <x-ui.page-header :title="__('Periode & Run Payroll')" :breadcrumbs="[__('Beranda') => route('dashboard'), __('Periode & Run Payroll') => null]" />
-    @if (session('status'))<x-ui.alert type="success" class="mb-4">{{ session('status') }}</x-ui.alert>@endif
-
     <div class="grid gap-6 lg:grid-cols-3">
         <x-ui.card :title="__('Daftar periode')" class="lg:col-span-2">
             @if ($periods->isEmpty())

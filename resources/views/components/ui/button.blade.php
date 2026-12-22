@@ -1,13 +1,13 @@
 @props(['variant' => 'primary', 'size' => 'md', 'href' => null, 'type' => 'submit', 'loading' => false])
 @php
-    $base = 'inline-flex items-center justify-center gap-2 rounded-md font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60';
+    $base = 'inline-flex items-center justify-center gap-2 rounded-md font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60';
     $variants = [
         'primary' => 'bg-primary-600 text-white hover:bg-primary-700 focus-visible:outline-primary-600',
-        'secondary' => 'border border-gray-300 bg-white text-gray-900 hover:bg-gray-50 focus-visible:outline-primary-600',
+        'secondary' => 'border border-gray-300 bg-white text-gray-800 hover:border-primary-200 hover:bg-primary-50 hover:text-primary-700 focus-visible:outline-primary-600',
         'danger' => 'bg-danger-600 text-white hover:bg-red-800 focus-visible:outline-danger-600',
         'ghost' => 'text-gray-700 hover:bg-gray-100 focus-visible:outline-primary-600',
     ];
-    $sizes = ['sm' => 'px-3 py-1.5 text-sm', 'md' => 'px-4 py-2 text-sm min-h-11 sm:min-h-0', 'lg' => 'px-5 py-3 text-base min-h-12'];
+    $sizes = ['sm' => 'px-3 py-1.5 text-sm min-h-11 sm:min-h-9', 'md' => 'px-4 py-2 text-sm min-h-11 sm:min-h-10', 'lg' => 'px-5 py-3 text-base min-h-12'];
     $classes = $base.' '.($variants[$variant] ?? $variants['primary']).' '.($sizes[$size] ?? $sizes['md']);
 @endphp
 @if ($href)

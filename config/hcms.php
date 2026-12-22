@@ -18,7 +18,7 @@ return [
         'npwp' => env('HCMS_COMPANY_NPWP', ''),
         'logo_path' => env('HCMS_COMPANY_LOGO', null),
         // Hex tanpa '#'. Harus lulus kontras AA dengan teks putih (lihat docs/16).
-        'primary_color' => env('HCMS_PRIMARY_COLOR', '1E4FA3'),
+        'primary_color' => env('HCMS_PRIMARY_COLOR', '2F5D8C'),
     ],
 
     // Semua timestamp disimpan UTC (APP_TIMEZONE=UTC); ini zona tampilan default.
@@ -116,7 +116,7 @@ return [
         'leave' => ['label' => 'Cuti', 'status' => 'done', 'stage' => 5],
         'permission' => ['label' => 'Izin', 'status' => 'done', 'stage' => 5],
         'overtime' => ['label' => 'Lembur', 'status' => 'done', 'stage' => 6],
-        'payroll' => ['label' => 'Payroll', 'status' => 'in_progress', 'stage' => 7],
+        'payroll' => ['label' => 'Payroll', 'status' => 'done', 'stage' => 7],
         'business_trip' => ['label' => 'Perjalanan Dinas', 'status' => 'done', 'stage' => 9],
         'performance' => ['label' => 'Kinerja', 'status' => 'done', 'stage' => 10],
         'document' => ['label' => 'Dokumen', 'status' => 'done', 'stage' => 11],
@@ -129,29 +129,30 @@ return [
     /*
     | Menu sidebar (desktop) — item hanya tampil jika route-nya terdaftar
     | DAN user punya permission (jika 'can' diisi). Sumber: docs/10 sitemap.
+    | 'group' = judul kelompok di sidebar.
     | 'any' = tampil jika user punya salah satu permission.
     */
     'menu' => [
         ['label' => 'Beranda', 'route' => 'dashboard', 'icon' => 'home'],
-        ['label' => 'Absensi', 'icon' => 'clock', 'feature' => 'attendance', 'children' => [
+        ['group' => 'Layanan Karyawan', 'label' => 'Absensi', 'icon' => 'clock', 'feature' => 'attendance', 'children' => [
             ['label' => 'Check-in / Check-out', 'route' => 'attendance.check-in'],
             ['label' => 'Riwayat Kehadiran', 'route' => 'attendance.index'],
             ['label' => 'Koreksi Absen', 'route' => 'attendance-corrections.index'],
         ]],
-        ['label' => 'Pengajuan', 'icon' => 'document-plus', 'children' => [
+        ['group' => 'Layanan Karyawan', 'label' => 'Pengajuan', 'icon' => 'document-plus', 'children' => [
             ['label' => 'Cuti', 'route' => 'leave-requests.index', 'feature' => 'leave'],
             ['label' => 'Izin', 'route' => 'permission-requests.index', 'feature' => 'permission'],
             ['label' => 'Lembur', 'route' => 'overtime-requests.index', 'feature' => 'overtime'],
             ['label' => 'Perjalanan Dinas', 'route' => 'business-trips.index', 'feature' => 'business_trip'],
         ]],
-        ['label' => 'Persetujuan', 'route' => 'approvals.inbox', 'icon' => 'check-badge', 'feature' => 'approval'],
-        ['label' => 'Slip Gaji', 'route' => 'payslips.index', 'icon' => 'banknotes', 'feature' => 'payroll'],
-        ['label' => 'Kinerja', 'route' => 'performance.reviews.index', 'icon' => 'chart-bar', 'feature' => 'performance'],
-        ['label' => 'Pelatihan', 'route' => 'trainings.index', 'icon' => 'academic-cap', 'feature' => 'training'],
-        ['label' => 'Dokumen Saya', 'route' => 'documents.mine', 'icon' => 'folder', 'feature' => 'document'],
-        ['label' => 'Pengumuman', 'route' => 'announcements.index', 'icon' => 'megaphone', 'feature' => 'announcement'],
-        ['label' => 'Tim Saya', 'route' => 'team.index', 'icon' => 'user-group', 'can' => 'team.view'],
-        ['label' => 'Admin SDM', 'icon' => 'users', 'any' => ['employee.view', 'org.manage', 'attendance.manage', 'leave.manage', 'recruitment.manage', 'training.manage', 'announcement.manage'], 'children' => [
+        ['group' => 'Layanan Karyawan', 'label' => 'Persetujuan', 'route' => 'approvals.inbox', 'icon' => 'check-badge', 'feature' => 'approval'],
+        ['group' => 'Layanan Karyawan', 'label' => 'Slip Gaji', 'route' => 'payslips.index', 'icon' => 'banknotes', 'feature' => 'payroll'],
+        ['group' => 'Layanan Karyawan', 'label' => 'Kinerja', 'route' => 'performance.reviews.index', 'icon' => 'chart-bar', 'feature' => 'performance'],
+        ['group' => 'Layanan Karyawan', 'label' => 'Pelatihan', 'route' => 'trainings.index', 'icon' => 'academic-cap', 'feature' => 'training'],
+        ['group' => 'Layanan Karyawan', 'label' => 'Dokumen Saya', 'route' => 'documents.mine', 'icon' => 'folder', 'feature' => 'document'],
+        ['group' => 'Layanan Karyawan', 'label' => 'Pengumuman', 'route' => 'announcements.index', 'icon' => 'megaphone', 'feature' => 'announcement'],
+        ['group' => 'Kelola', 'label' => 'Tim Saya', 'route' => 'team.index', 'icon' => 'user-group', 'can' => 'team.view'],
+        ['group' => 'Kelola', 'label' => 'Admin SDM', 'icon' => 'users', 'any' => ['employee.view', 'org.manage', 'attendance.manage', 'leave.manage', 'recruitment.manage', 'training.manage', 'announcement.manage'], 'children' => [
             ['label' => 'Karyawan', 'route' => 'employees.index', 'can' => 'employee.view', 'feature' => 'employee'],
             ['label' => 'Organisasi & Jabatan', 'route' => 'org-units.index', 'can' => 'org.view', 'feature' => 'organization'],
             ['label' => 'Lokasi, Jadwal & Libur', 'route' => 'work-locations.index', 'can' => 'attendance.manage', 'feature' => 'attendance'],
@@ -160,13 +161,13 @@ return [
             ['label' => 'Kelola Pelatihan', 'route' => 'trainings.manage', 'can' => 'training.manage', 'feature' => 'training'],
             ['label' => 'Kelola Pengumuman', 'route' => 'announcements.manage', 'can' => 'announcement.manage', 'feature' => 'announcement'],
         ]],
-        ['label' => 'Payroll', 'icon' => 'calculator', 'can' => 'payroll.view', 'feature' => 'payroll', 'children' => [
+        ['group' => 'Kelola', 'label' => 'Payroll', 'icon' => 'calculator', 'can' => 'payroll.view', 'feature' => 'payroll', 'children' => [
             ['label' => 'Periode & Run', 'route' => 'payroll.runs.index', 'can' => 'payroll.view'],
             ['label' => 'Komponen & Tarif', 'route' => 'payroll.components.index', 'can' => 'payroll.configure'],
             ['label' => 'Adjustment & Pinjaman', 'route' => 'payroll.adjustments.index', 'can' => 'payroll.configure'],
             ['label' => 'Laporan & Export', 'route' => 'payroll.reports.index', 'can' => 'payroll.export'],
         ]],
-        ['label' => 'Pengaturan Sistem', 'icon' => 'cog', 'any' => ['system.configure', 'approval.flow.manage', 'audit.view'], 'feature' => 'system', 'children' => [
+        ['group' => 'Kelola', 'label' => 'Pengaturan Sistem', 'icon' => 'cog', 'any' => ['system.configure', 'approval.flow.manage', 'audit.view'], 'feature' => 'system', 'children' => [
             ['label' => 'Perusahaan', 'route' => 'settings.company', 'can' => 'system.configure'],
             ['label' => 'User & Role', 'route' => 'settings.users.index', 'can' => 'system.configure'],
             ['label' => 'Alur Approval', 'route' => 'settings.approval-flows.index', 'can' => 'approval.flow.manage'],

@@ -1,7 +1,5 @@
 <x-layouts.app :title="__('Jenis Cuti')">
     <x-ui.page-header :title="__('Jenis Cuti')" :breadcrumbs="[__('Beranda') => route('dashboard'), __('Jenis Cuti') => null]" />
-    @if (session('status'))<x-ui.alert type="success" class="mb-4">{{ session('status') }}</x-ui.alert>@endif
-
     <div class="grid gap-6 lg:grid-cols-3">
         <x-ui.card :title="__('Daftar jenis cuti')" class="lg:col-span-2">
             @if ($types->isEmpty())

@@ -5,8 +5,6 @@
         @endcan
     </x-ui.page-header>
 
-    @if (session('status'))<x-ui.alert type="success" class="mb-4">{{ session('status') }}</x-ui.alert>@endif
-
     <x-ui.card>
         <form method="GET" action="{{ route('employees.index') }}" class="mb-4 grid gap-3 sm:grid-cols-5 sm:items-end" role="search">
             <div class="sm:col-span-2">

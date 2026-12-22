@@ -22,7 +22,7 @@
                             @else
                                 {{ $n->data['message'] ?? '' }}
                             @endif
-                            <div class="text-xs text-gray-600">{{ $n->created_at->timezone(config('app.timezone'))->translatedFormat('d M Y H:i') }}</div>
+                            <div class="text-xs text-gray-600">{{ $n->created_at->timezone(config('hcms.display_timezone'))->translatedFormat('d M Y H:i') }}</div>
                         </div>
                         @unless ($n->read_at)
                             <form method="POST" action="{{ route('notifications.read', $n->id) }}">

@@ -3,8 +3,6 @@
     <x-ui.page-header :title="__('Detail Pengajuan Lembur')"
         :breadcrumbs="[__('Beranda') => route('dashboard'), __('Pengajuan Lembur') => route('overtime-requests.index'), __('Detail') => null]" />
 
-    @if (session('status'))<x-ui.alert type="success" class="mb-4">{{ session('status') }}</x-ui.alert>@endif
-
     <div class="grid gap-6 lg:grid-cols-3">
         <div class="grid gap-6 lg:col-span-2">
             <x-ui.card :title="__('Ringkasan')">

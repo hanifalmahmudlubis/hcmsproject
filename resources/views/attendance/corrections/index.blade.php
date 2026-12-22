@@ -3,8 +3,6 @@
         <x-slot:actions><x-ui.button :href="route('attendance-corrections.create')">{{ __('Ajukan Koreksi') }}</x-ui.button></x-slot:actions>
     </x-ui.page-header>
 
-    @if (session('status'))<x-ui.alert type="success" class="mb-4">{{ session('status') }}</x-ui.alert>@endif
-
     <x-ui.card>
         @if ($corrections->isEmpty())
             <x-ui.empty-state :title="__('Belum ada pengajuan koreksi')" :description="__('Ajukan koreksi bila lupa check-in atau check-out.')" />

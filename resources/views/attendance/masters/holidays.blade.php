@@ -2,8 +2,6 @@
 <x-layouts.app :title="__('Hari Libur')">
     <x-ui.page-header :title="__('Hari Libur')" :breadcrumbs="[__('Beranda') => route('dashboard'), __('Hari Libur') => null]" />
     @include('attendance.masters.nav')
-    @if (session('status'))<x-ui.alert type="success" class="mb-4">{{ session('status') }}</x-ui.alert>@endif
-
     <div class="grid gap-6 lg:grid-cols-3">
         <x-ui.card :title="__('Kalender libur :year', ['year' => $year])" class="lg:col-span-2">
             <form method="GET" action="{{ route('holidays.index') }}" class="mb-4 flex items-end gap-2">

@@ -1,6 +1,7 @@
 <x-layouts.guest :title="__('Masuk')">
     <x-ui.card>
-        <h1 class="mb-4 text-xl font-semibold">{{ __('Masuk ke HCMS') }}</h1>
+        <h1 class="text-xl font-semibold tracking-tight">{{ __('Masuk ke HCMS') }}</h1>
+        <p class="mb-5 mt-1 text-sm text-gray-600">{{ __('Gunakan email dan password akun kerja Anda.') }}</p>
         <form method="POST" action="{{ route('login.store') }}" class="space-y-4" novalidate>
             @csrf
             <x-ui.input name="email" type="email" :label="__('Email')" autocomplete="username" required autofocus />

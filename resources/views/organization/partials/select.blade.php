@@ -6,7 +6,7 @@
     </label>
     <select id="{{ $name }}" name="{{ $name }}" @if ($required ?? false) required @endif
         @if ($error) aria-invalid="true" aria-describedby="{{ $name }}-error" @endif
-        class="mt-1 block w-full rounded-md border bg-white px-3 py-2 text-base shadow-sm focus:outline-2 focus:outline-primary-600 sm:text-sm {{ $error ? 'border-danger-600' : 'border-gray-300' }}">
+        class="mt-1 block w-full rounded-md border bg-white min-h-11 px-3 py-2 text-base sm:min-h-10 focus:outline-2 focus:outline-primary-600 sm:text-sm {{ $error ? 'border-danger-600' : 'border-gray-300' }}">
         @isset($placeholder)<option value="">{{ $placeholder }}</option>@endisset
         @foreach ($options as $value => $text)
             <option value="{{ $value }}" @selected($current === (string) $value)>{{ $text }}</option>

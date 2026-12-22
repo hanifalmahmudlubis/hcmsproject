@@ -11,7 +11,10 @@
 </head>
 <body class="flex min-h-full items-center justify-center px-4 py-12">
     <main class="w-full max-w-sm">
-        <p class="mb-6 text-center text-lg font-semibold text-primary-700">{{ $company->get('name') }}</p>
+        <div class="mb-6 flex flex-col items-center gap-3 text-center">
+            <span class="grid size-12 place-items-center rounded-lg bg-primary-600 text-white"><x-ui.icon name="briefcase" class="size-6" /></span>
+            <p class="text-lg font-semibold text-gray-900">{{ $company->get('name') }}</p>
+        </div>
         {{ $slot }}
     </main>
 </body>

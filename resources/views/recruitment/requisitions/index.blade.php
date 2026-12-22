@@ -2,7 +2,6 @@
     <x-ui.page-header :title="__('Permintaan Tenaga Kerja')" :breadcrumbs="[__('Beranda') => route('dashboard'), __('Permintaan Tenaga Kerja') => null]">
         <x-slot:actions>@can('create', \App\Domain\Recruitment\Models\JobRequisition::class)<x-ui.button :href="route('job-requisitions.create')">{{ __('Ajukan Permintaan') }}</x-ui.button>@endcan</x-slot:actions>
     </x-ui.page-header>
-    @if (session('status'))<x-ui.alert type="success" class="mb-4">{{ session('status') }}</x-ui.alert>@endif
     <x-ui.card>
         @if ($requisitions->isEmpty())
             <x-ui.empty-state :title="__('Belum ada permintaan tenaga kerja')" />

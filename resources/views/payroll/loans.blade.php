@@ -2,8 +2,6 @@
 <x-layouts.app :title="__('Pinjaman Karyawan')">
     <x-ui.page-header :title="__('Pinjaman Karyawan')" :description="__('Cicilan dipotong otomatis saat run dihitung; sisa berkurang saat run dikunci.')"
         :breadcrumbs="[__('Beranda') => route('dashboard'), __('Pinjaman Karyawan') => null]" />
-    @if (session('status'))<x-ui.alert type="success" class="mb-4">{{ session('status') }}</x-ui.alert>@endif
-
     <div class="grid gap-6 lg:grid-cols-3">
         <x-ui.card :title="__('Daftar pinjaman')" class="lg:col-span-2">
             @if ($loans->isEmpty())

@@ -1,6 +1,5 @@
 <x-layouts.app :title="__('Sertifikasi Saya')">
     <x-ui.page-header :title="__('Sertifikasi Saya')" :breadcrumbs="[__('Beranda') => route('dashboard'), __('Pelatihan') => route('trainings.index'), __('Sertifikasi') => null]" />
-    @if (session('status'))<x-ui.alert type="success" class="mb-4">{{ session('status') }}</x-ui.alert>@endif
     <div class="grid gap-6 lg:grid-cols-3">
         <x-ui.card class="lg:col-span-2">
             @if ($certifications->isEmpty())

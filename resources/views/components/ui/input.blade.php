@@ -7,7 +7,7 @@
     <input id="{{ $id }}" name="{{ $name }}" type="{{ $type }}" value="{{ $type === 'password' ? '' : old($name, $value) }}"
         @if ($required) required @endif
         @if ($error) aria-invalid="true" aria-describedby="{{ $id }}-error" @elseif ($hint) aria-describedby="{{ $id }}-hint" @endif
-        {{ $attributes->merge(['class' => 'mt-1 block w-full rounded-md border px-3 py-2 text-base sm:text-sm shadow-sm focus:outline-2 focus:outline-primary-600 '.($error ? 'border-danger-600' : 'border-gray-300')]) }}>
+        {{ $attributes->merge(['class' => 'mt-1 block w-full rounded-md border bg-white px-3 py-2 min-h-11 sm:min-h-10 text-base sm:text-sm focus:outline-2 focus:outline-primary-600 '.($error ? 'border-danger-600' : 'border-gray-300')]) }}>
     @if ($error)
         <p id="{{ $id }}-error" class="mt-1 text-sm text-danger-600">{{ $error }}</p>
     @elseif ($hint)

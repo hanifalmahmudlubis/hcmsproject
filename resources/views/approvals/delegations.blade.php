@@ -1,4 +1,4 @@
-@php $types = collect(\App\Domain\Approval\Enums\ApprovalRequestType::cases())->mapWithKeys(fn ($t) => [$t->value => __($t->value)]); @endphp
+@php $types = collect(\App\Domain\Approval\Enums\ApprovalRequestType::cases())->mapWithKeys(fn ($t) => [$t->value => $t->label()]); @endphp
 <x-layouts.app :title="__('Delegasi Persetujuan')">
     <x-ui.page-header :title="__('Delegasi Persetujuan')" :description="__('Alihkan wewenang persetujuan Anda sementara (mis. saat cuti).')"
         :breadcrumbs="[__('Beranda') => route('dashboard'), __('Persetujuan') => route('approvals.inbox'), __('Delegasi') => null]" />
@@ -14,7 +14,7 @@
                             <div class="text-sm">
                                 <div class="font-medium text-gray-900">{{ $d->delegator->name }} → {{ $d->delegatee->name }}</div>
                                 <div class="text-gray-600">
-                                    {{ $d->request_type ? __($d->request_type->value) : __('Semua jenis') }} ·
+                                    {{ $d->request_type ? $d->request_type->label() : __('Semua jenis') }} ·
                                     {{ $d->start_date->translatedFormat('d M Y') }} – {{ $d->end_date->translatedFormat('d M Y') }}
                                 </div>
                             </div>

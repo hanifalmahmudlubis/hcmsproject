@@ -18,6 +18,6 @@
         'info' => 'bg-info-50 text-info-600 ring-sky-200',
     ];
 @endphp
-<span {{ $attributes->merge(['class' => 'inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset '.($tones[$tone] ?? $tones['gray'])]) }}>
+<span {{ $attributes->merge(['class' => 'inline-flex shrink-0 items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset '.($tones[$tone] ?? $tones['gray'])]) }}>
     {{ $slot->isEmpty() ? __($label) : $slot }}
 </span>

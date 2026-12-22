@@ -6,8 +6,6 @@
         </x-slot:actions>
     </x-ui.page-header>
 
-    @if (session('status'))<x-ui.alert type="success" class="mb-4">{{ session('status') }}</x-ui.alert>@endif
-
     <x-ui.card>
         @if ($leaves->isEmpty())
             <x-ui.empty-state :title="__('Belum ada pengajuan cuti')" :description="__('Ajukan cuti dan pantau statusnya di sini.')" />

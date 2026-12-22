@@ -1,6 +1,5 @@
 <x-layouts.app :title="__('Periode Penilaian Kinerja')">
     <x-ui.page-header :title="__('Periode Penilaian Kinerja')" :breadcrumbs="[__('Beranda') => route('dashboard'), __('Periode Penilaian Kinerja') => null]" />
-    @if (session('status'))<x-ui.alert type="success" class="mb-4">{{ session('status') }}</x-ui.alert>@endif
     @error('status')<x-ui.alert type="danger" class="mb-4">{{ $message }}</x-ui.alert>@enderror
 
     <div class="grid gap-6 lg:grid-cols-3">

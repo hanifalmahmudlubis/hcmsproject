@@ -11,8 +11,8 @@
     $types = collect(\App\Domain\Approval\Enums\ApproverType::cases())->pluck('value');
 @endphp
 <x-layouts.app :title="__('Ubah Alur Approval')">
-    <x-ui.page-header :title="__('Alur Approval: :type', ['type' => __($flow->request_type->value)])"
-        :breadcrumbs="[__('Beranda') => route('dashboard'), __('Alur Approval') => route('settings.approval-flows.index'), __($flow->request_type->value) => null]" />
+    <x-ui.page-header :title="__('Alur Approval: :type', ['type' => $flow->request_type->label()])"
+        :breadcrumbs="[__('Beranda') => route('dashboard'), __('Alur Approval') => route('settings.approval-flows.index'), $flow->request_type->label() => null]" />
 
     @if ($errors->any())
         <x-ui.alert type="danger" class="mb-4">{{ __('Periksa kembali isian step yang ditandai.') }}</x-ui.alert>
@@ -38,7 +38,7 @@
                         <input type="text" required maxlength="255" x-model="step.name" x-bind:name="`steps[${i}][name]`" class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-base sm:text-sm">
                     </label>
                     <label class="text-sm sm:col-span-2">{{ __('Tipe approver') }}
-                        <select x-model="step.approver_type" x-bind:name="`steps[${i}][approver_type]`" class="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-base sm:text-sm">
+                        <select x-model="step.approver_type" x-bind:name="`steps[${i}][approver_type]`" class="mt-1 block w-full rounded-md border border-gray-300 bg-white min-h-11 px-3 py-2 text-base sm:min-h-10 sm:text-sm">
                             @foreach ($types as $t)<option value="{{ $t }}">{{ $t }}</option>@endforeach
                         </select>
                     </label>
